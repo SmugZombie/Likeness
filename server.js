@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
-import { renderAvatar, sanitizeAvatar, randomAvatar, STICKERS, EXPRESSIONS, PROPS } from './shared/avatar.js';
+import { renderAvatar, sanitizeAvatar, randomAvatar, STICKERS } from './shared/avatar.js';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8080);
@@ -277,7 +277,7 @@ route('GET', '/api/me', (req, res) => json(res, 200, { user: publicUser(requireU
 // Saves the avatar plus optional PNG renders (made in the browser) used by share links.
 route('PUT', '/api/me/avatar', async (req, res) => {
   const u = requireUser(req);
-  const b = await readJson(req, 6 * 1024 * 1024);
+  const b = await readJson(req, 12 * 1024 * 1024);
   const avatar = sanitizeAvatar(b.avatar);
   q.setAvatar.run(JSON.stringify(avatar), u.id);
   q.clearRenders.run(u.id);
@@ -409,7 +409,10 @@ route('GET', '/s/:token/:file', (req, res, p, url) => {
   if (name === 'avatar') opts = { expression: 'happy' };
   else if (name === 'custom') {
     const e = url.searchParams.get('e'), pr = url.searchParams.get('p');
-    opts = { expression: EXPRESSIONS.includes(e) ? e : 'happy', prop: PROPS.includes(pr) ? pr : 'none', caption: (url.searchParams.get('c') || '').slice(0, 40) };
+    // renderAvatar validates every option against its allow-list, so these can be passed straight through.
+    const sp = url.searchParams;
+    opts = { body: sp.get('b'), pose: sp.get('pose'), expression: e || 'happy', prop: pr || 'none',
+      filter: sp.get('f') ?? undefined, costume: sp.get('k') ?? undefined, caption: (sp.get('c') || '').slice(0, 40) };
   } else {
     const s = STICKERS.find((x) => x.id === name);
     if (!s) throw new HttpError(404, 'Not found');

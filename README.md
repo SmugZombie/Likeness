@@ -1,8 +1,21 @@
 # Likeness
 
 A private, self-hosted avatar and sticker studio for teams. Each person designs a cartoon
-avatar, and Likeness turns it into a library of expressive stickers ("Good morning", "On it!",
+avatar, and Likeness turns it into a library of 50+ stickers ("Good morning", "On it!",
 "Ship it"…) plus a custom sticker maker. Copy a sticker and paste it into Slack, Teams, email or docs.
+
+## Features
+
+- **Avatar editor:** face, hair, eyes, brows, nose, facial hair, glasses, headwear, earrings and any custom colour
+- **Clothes:** 9 tops (t-shirt, long sleeve, hoodie, button-up, sweater, blazer, tank, dress, jersey), patterns
+  (stripes, dots, plaid), 5 bottoms, 4 kinds of shoes, 3 body shapes
+- **Head-and-shoulders or full body**, with 9 poses: stand, wave, cheer, hands on hips, shrug, point, think, thumbs up, hold
+- **18 expressions**, from happy and proud to skeptical, nervous and crying
+- **Filters:** zombie, skeleton, monster, vampire, alien, robot
+- **Holiday costumes:** Santa, elf, reindeer, holiday sweater, witch, pumpkin, Easter bunny, leprechaun,
+  cupid, Fourth of July, pilgrim, New Year
+- **Stickers** grouped as Everyday, Full body, Spooky and Holidays, plus a maker for your own
+- **Team gallery** and an admin panel
 
 ## Privacy model
 
@@ -71,10 +84,10 @@ avatars.internal.example.com {
 If a person enables share links in Settings they get secret URLs like:
 
 - `/s/<token>/avatar.png`, `/s/<token>/<sticker-id>.png` (PNG, rendered in their browser when they save)
-- `/s/<token>/avatar.svg`, `/s/<token>/custom.svg?e=happy&p=coffee&c=Hello` (SVG, rendered on the server)
+- `/s/<token>/avatar.svg`, `/s/<token>/custom.svg?b=full&pose=wave&e=happy&p=coffee&f=zombie&k=santa&c=Hello` (SVG, rendered on the server)
 
-Sticker ids: `hi, morning, on-it, done, lol, party, thanks, hmm, idea, mind-blown, ship-it,
-heads-down, ooo, tired, oh-no, grr`.
+Custom parameters: `b` framing (`bust`, `full`), `pose`, `e` expression, `p` prop, `f` filter, `k` costume, `c` caption.
+Sticker ids are the `id` values of `STICKERS` in `shared/avatar.js`.
 
 ## Project layout
 
@@ -84,5 +97,7 @@ shared/avatar.js   The avatar/sticker SVG renderer, used by the browser and the 
 public/            The single-page web app (vanilla JS, no build step)
 ```
 
-To add a new hair style, prop or sticker, edit `shared/avatar.js`: add the option to
-`OPTIONS` / `PROPS` / `STICKERS` and draw it in the matching function. The editor picks it up automatically.
+To add a new hair style, prop, pose or sticker, edit `shared/avatar.js`: add the option to
+`OPTIONS` / `PROPS` / `POSES` / `STICKERS` and draw it in the matching function. New filters and costumes
+go in `FILTERS` / `COSTUMES`: each can change the config (skin, clothes) and add overlay layers.
+The editor picks everything up automatically.

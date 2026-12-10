@@ -1,5 +1,6 @@
 import {
-  renderAvatar, sanitizeAvatar, randomAvatar, OPTIONS, COLOR_FIELDS, EXPRESSIONS, PROPS, STICKERS,
+  renderAvatar, sanitizeAvatar, randomAvatar, OPTIONS, COLOR_FIELDS, EXPRESSIONS, PROPS, POSES, BODIES,
+  STICKERS, STICKER_GROUPS, stickerGroup,
 } from '/shared/avatar.js';
 
 // ---------- tiny DOM helpers ----------
@@ -78,7 +79,7 @@ async function copyText(text) {
 }
 
 // ---------- state ----------
-const state = { user: null, draft: null, dirty: false, editorTab: 'Face', previewExpr: 'happy' };
+const state = { user: null, draft: null, dirty: false, editorTab: 'Face', previewExpr: 'happy', previewBody: 'bust', previewPose: 'stand' };
 const shareBase = () => `${location.origin}/s/${state.user.shareToken}`;
 
 // ---------- auth ----------
@@ -135,9 +136,28 @@ const TABS = {
   Hair: ['hairStyle', 'hairColor'],
   Eyes: ['eyes', 'eyeColor', 'brows'],
   Features: ['nose', 'facialHair'],
-  Style: ['outfit', 'outfitColor', 'background'],
+  Top: ['outfit', 'outfitColor', 'pattern', 'accentColor'],
+  Bottoms: ['bottoms', 'bottomColor'],
+  Shoes: ['shoes', 'shoeColor'],
+  Body: ['bodyShape', 'background'],
   Extras: ['glasses', 'headwear', 'earrings'],
+  'Filters & costumes': ['filter', 'costume'],
 };
+const FULL_BODY_TABS = new Set(['Top', 'Bottoms', 'Shoes', 'Body']);
+// Thumbnails for these fields are cropped from the full-body render so the detail is visible.
+const THUMB_CROP = { bottoms: '40 199 120 135', shoes: '55 290 90 46', bodyShape: '0 0 200 340' };
+const FIELD_HINTS = {
+  filter: 'Turns you into something spooky. Saved as your look until you switch it off.',
+  costume: 'Seasonal outfits. Pick one for the holidays, set it back to None afterwards.',
+};
+function thumb(cfg, field, opt) {
+  const next = { ...cfg, [field]: opt };
+  if (THUMB_CROP[field]) {
+    return renderAvatar(next, { body: 'full', expression: 'neutral', transparent: field !== 'bodyShape' })
+      .replace(/viewBox="[^"]+"/, `viewBox="${THUMB_CROP[field]}"`);
+  }
+  return renderAvatar(next, { expression: field === 'filter' || field === 'costume' ? 'happy' : 'neutral' });
+}
 
 function renderEditor() {
   if (!state.draft) state.draft = sanitizeAvatar(state.user.avatar);
@@ -145,17 +165,30 @@ function renderEditor() {
   const saveBtn = h('button', { class: 'primary', onclick: save }, 'Save');
   const panel = h('div', { class: 'options' });
   const tabs = h('div', { class: 'tabs' });
+  const bodyToggle = h('div', { class: 'seg' });
+  const poseChips = h('div', { class: 'chips' });
+  const exprChips = h('div', { class: 'chips' });
 
   const refresh = () => {
-    preview.innerHTML = renderAvatar(state.draft, { expression: state.previewExpr });
+    preview.innerHTML = renderAvatar(state.draft, { expression: state.previewExpr, body: state.previewBody, pose: state.previewPose });
+    preview.classList.toggle('is-full', state.previewBody === 'full');
     saveBtn.disabled = !state.dirty;
     saveBtn.textContent = state.dirty ? 'Save' : 'Saved';
+    bodyToggle.replaceChildren(...[['bust', 'Head'], ['full', 'Full body']].map(([v, t]) =>
+      h('button', { class: v === state.previewBody ? 'selected' : '', onclick: () => { state.previewBody = v; refresh(); } }, t)));
+    poseChips.hidden = state.previewBody !== 'full';
+    poseChips.replaceChildren(...POSES.map((p) => h('button', { class: 'chip' + (p === state.previewPose ? ' selected' : ''), onclick: () => { state.previewPose = p; refresh(); } }, label(p))));
+    exprChips.replaceChildren(...EXPRESSIONS.map((e) => h('button', { class: 'chip' + (e === state.previewExpr ? ' selected' : ''), onclick: () => { state.previewExpr = e; refresh(); } }, label(e))));
   };
   const set = (k, v) => { state.draft = { ...state.draft, [k]: v }; state.dirty = true; drawPanel(); refresh(); };
 
   function drawPanel() {
     tabs.replaceChildren(...Object.keys(TABS).map((t) =>
-      h('button', { class: t === state.editorTab ? 'tab active' : 'tab', onclick: () => { state.editorTab = t; drawPanel(); } }, t)));
+      h('button', { class: t === state.editorTab ? 'tab active' : 'tab', onclick: () => {
+        state.editorTab = t;
+        if (FULL_BODY_TABS.has(t)) state.previewBody = 'full';
+        drawPanel(); refresh();
+      } }, t)));
     panel.replaceChildren(...TABS[state.editorTab].map((field) => {
       const current = state.draft[field];
       if (COLOR_FIELDS[field]) {
@@ -170,9 +203,10 @@ function renderEditor() {
             onchange: (e) => set(field, e.target.value) }),
         ));
       }
-      return h('section', {}, h('h3', {}, label(field)), h('div', { class: 'choices' },
-        OPTIONS[field].map((opt) => h('button', { class: 'choice' + (opt === current ? ' selected' : ''), title: label(opt), onclick: () => set(field, opt) },
-          svgBox(renderAvatar({ ...state.draft, [field]: opt }, { expression: 'neutral' }), 'avatar'), h('span', {}, label(opt))))));
+      return h('section', {}, h('h3', {}, label(field)), FIELD_HINTS[field] && h('p', { class: 'muted small hint' }, FIELD_HINTS[field]),
+        h('div', { class: 'choices' + (THUMB_CROP[field] ? ' crop-' + field : '') },
+          OPTIONS[field].map((opt) => h('button', { class: 'choice' + (opt === current ? ' selected' : ''), title: label(opt), onclick: () => set(field, opt) },
+            svgBox(thumb(state.draft, field, opt), 'avatar'), h('span', {}, label(opt))))));
     }));
   }
 
@@ -195,12 +229,10 @@ function renderEditor() {
   refresh();
   return h('div', { class: 'editor' },
     h('div', { class: 'card preview-card' },
+      bodyToggle,
       preview,
-      h('div', { class: 'chips' }, EXPRESSIONS.map((e) => h('button', { class: 'chip' + (e === state.previewExpr ? ' selected' : ''), onclick: (ev) => {
-        state.previewExpr = e;
-        ev.currentTarget.parentElement.querySelectorAll('.chip').forEach((c) => c.classList.toggle('selected', c === ev.currentTarget));
-        refresh();
-      } }, label(e)))),
+      poseChips,
+      h('details', { class: 'expr-picker' }, h('summary', {}, 'Expressions'), exprChips),
       h('div', { class: 'row' },
         h('button', { onclick: () => { state.draft = sanitizeAvatar(randomAvatar()); state.dirty = true; drawPanel(); refresh(); } }, '🎲 Randomize'),
         h('button', { onclick: () => { state.draft = sanitizeAvatar(state.user.avatar); state.dirty = false; drawPanel(); refresh(); } }, 'Undo changes'),
@@ -229,29 +261,52 @@ function stickerDialog(svg, filename, shareUrl) {
 
 function renderStickers() {
   const u = state.user;
-  const custom = { expression: 'happy', prop: 'coffee', caption: 'Hello team' };
+  const custom = { body: 'bust', pose: 'stand', expression: 'happy', prop: 'coffee', filter: 'mine', costume: 'mine', caption: 'Hello team' };
   const cPreview = h('div', { class: 'avatar sticker-preview' });
-  const drawCustom = () => (cPreview.innerHTML = renderAvatar(u.avatar, custom));
-  const sel = (key, list) => h('label', {}, label(key), h('select', { onchange: (e) => { custom[key] = e.target.value; drawCustom(); } },
-    list.map((v) => h('option', { value: v, selected: v === custom[key] }, label(v)))));
+  const opts = () => ({ ...custom, filter: custom.filter === 'mine' ? undefined : custom.filter, costume: custom.costume === 'mine' ? undefined : custom.costume });
+  const poseField = h('div');
+  const drawCustom = () => {
+    cPreview.innerHTML = renderAvatar(u.avatar, opts());
+    poseField.hidden = custom.body !== 'full';
+  };
+  const sel = (key, list, text = label(key), names = {}) => h('label', {}, text, h('select', { onchange: (e) => { custom[key] = e.target.value; drawCustom(); } },
+    list.map((v) => h('option', { value: v, selected: v === custom[key] }, names[v] || label(v)))));
+  poseField.append(sel('pose', POSES));
   drawCustom();
+
+  const filterTabs = h('div', { class: 'tabs' });
+  const grid = h('div', { class: 'grid stickers' });
+  let group = 'All';
+  const drawGrid = () => {
+    filterTabs.replaceChildren(...['All', ...STICKER_GROUPS].map((g) => h('button', { class: 'tab' + (g === group ? ' active' : ''), onclick: () => { group = g; drawGrid(); } }, g)));
+    grid.replaceChildren(...STICKERS.filter((s) => group === 'All' || stickerGroup(s) === group).map((s) => {
+      const svg = renderAvatar(u.avatar, s);
+      return h('button', { class: 'sticker' + (s.body === 'full' ? ' tall' : ''), title: s.caption, onclick: () => stickerDialog(svg, `${u.username}-${s.id}`, u.shareEnabled ? `${shareBase()}/${s.id}.png` : null) }, svgBox(svg));
+    }));
+  };
+  drawGrid();
 
   return h('div', {},
     h('div', { class: 'section-head' }, h('h2', {}, 'Your stickers'), h('p', { class: 'muted' }, 'Click a sticker to copy it, then paste into Slack, Teams, email or docs.')),
-    h('div', { class: 'grid stickers' }, STICKERS.map((s) => {
-      const svg = renderAvatar(u.avatar, s);
-      return h('button', { class: 'sticker', title: s.caption, onclick: () => stickerDialog(svg, `${u.username}-${s.id}`, u.shareEnabled ? `${shareBase()}/${s.id}.png` : null) }, svgBox(svg));
-    })),
+    filterTabs,
+    grid,
     h('div', { class: 'card composer' },
       cPreview,
       h('div', { class: 'composer-form' },
         h('h2', {}, 'Make your own'),
+        sel('body', BODIES, 'Framing', { bust: 'Head & shoulders', full: 'Full body' }),
+        poseField,
         sel('expression', EXPRESSIONS),
         sel('prop', PROPS),
+        sel('filter', ['mine', ...OPTIONS.filter], 'Filter', { mine: 'As my avatar' }),
+        sel('costume', ['mine', ...OPTIONS.costume], 'Costume', { mine: 'As my avatar' }),
         h('label', {}, 'Caption', h('input', { value: custom.caption, maxlength: 40, oninput: (e) => { custom.caption = e.target.value; drawCustom(); } })),
         h('button', { class: 'primary', onclick: () => {
-          const svg = renderAvatar(u.avatar, custom);
-          const qs = new URLSearchParams({ e: custom.expression, p: custom.prop, c: custom.caption });
+          const o = opts();
+          const svg = renderAvatar(u.avatar, o);
+          const qs = new URLSearchParams({ b: o.body, pose: o.pose, e: o.expression, p: o.prop, c: o.caption });
+          if (o.filter) qs.set('f', o.filter);
+          if (o.costume) qs.set('k', o.costume);
           stickerDialog(svg, `${u.username}-custom`, u.shareEnabled ? `${shareBase()}/custom.svg?${qs}` : null);
         } }, 'Use this sticker'),
       ),
@@ -268,7 +323,7 @@ async function renderTeam() {
     const term = search.value.trim().toLowerCase();
     grid.replaceChildren(...team.filter((t) => !term || t.displayName.toLowerCase().includes(term) || t.username.toLowerCase().includes(term))
       .map((t) => h('button', { class: 'card person', onclick: () => personDialog(t) },
-        svgBox(renderAvatar(t.avatar, { expression: 'happy' })), h('strong', {}, t.displayName), h('span', { class: 'muted small' }, '@' + t.username))));
+        svgBox(renderAvatar(t.avatar, { expression: 'happy', body: 'full', pose: 'wave' }), 'avatar full'), h('strong', {}, t.displayName), h('span', { class: 'muted small' }, '@' + t.username))));
   };
   search.addEventListener('input', draw);
   draw();
@@ -278,7 +333,7 @@ async function renderTeam() {
 function personDialog(t) {
   const dlg = h('dialog', { class: 'card dialog wide', onclose: () => dlg.remove() },
     h('h2', {}, t.displayName),
-    h('div', { class: 'grid stickers' }, STICKERS.slice(0, 8).map((s) => {
+    h('div', { class: 'grid stickers' }, ['hi', 'on-it', 'thanks', 'lol', 'hello', 'yay', 'great-job', 'nailed-it'].map((id) => STICKERS.find((x) => x.id === id)).map((s) => {
       const svg = renderAvatar(t.avatar, s);
       return h('button', { class: 'sticker', onclick: () => copyImage(svg), title: 'Copy' }, svgBox(svg));
     })),

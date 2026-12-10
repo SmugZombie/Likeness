@@ -8,6 +8,10 @@ export const EYE_COLORS = ['#3b2417', '#5e3a22', '#2b6cb0', '#3e8e5a', '#6b7280'
 export const OUTFIT_COLORS = ['#2563eb', '#16a34a', '#dc2626', '#f59e0b', '#7c3aed', '#0f172a', '#64748b', '#f1f5f9', '#db2777', '#0891b2', '#78350f', '#84cc16'];
 export const BG_COLORS = ['#e0f2fe', '#fce7f3', '#dcfce7', '#fef3c7', '#ede9fe', '#f1f5f9', '#fee2e2', '#ccfbf1', 'none'];
 
+export const ACCENT_COLORS = ['#f8fafc', '#0f172a', '#facc15', '#ef4444', '#22c55e', '#3b82f6', '#a855f7', '#f97316', '#ec4899', '#14b8a6'];
+export const BOTTOM_COLORS = ['#1e3a8a', '#3b5998', '#334155', '#0f172a', '#78716c', '#d6c7a1', '#7f1d1d', '#365314', '#f1f5f9', '#be185d'];
+export const SHOE_COLORS = ['#f8fafc', '#0f172a', '#7c2d12', '#dc2626', '#2563eb', '#a3a3a3', '#16a34a', '#facc15', '#ec4899'];
+
 export const OPTIONS = {
   faceShape: ['oval', 'round', 'square', 'heart'],
   hairStyle: ['short', 'buzz', 'long', 'bob', 'curly', 'afro', 'bun', 'ponytail', 'mohawk', 'swoop', 'bald'],
@@ -18,8 +22,14 @@ export const OPTIONS = {
   glasses: ['none', 'round', 'square', 'sunglasses'],
   headwear: ['none', 'beanie', 'cap', 'headphones'],
   earrings: ['none', 'studs', 'hoops'],
-  outfit: ['tshirt', 'hoodie', 'collar', 'sweater'],
+  outfit: ['tshirt', 'longsleeve', 'hoodie', 'collar', 'sweater', 'blazer', 'tank', 'dress', 'jersey'],
+  pattern: ['plain', 'stripes', 'dots', 'plaid'],
+  bottoms: ['jeans', 'chinos', 'joggers', 'shorts', 'skirt'],
+  shoes: ['sneakers', 'boots', 'dress', 'sandals'],
+  bodyShape: ['slim', 'average', 'broad'],
   freckles: ['no', 'yes'],
+  filter: ['none', 'zombie', 'skeleton', 'monster', 'vampire', 'alien', 'robot'],
+  costume: ['none', 'santa', 'elf', 'reindeer', 'holidaySweater', 'witch', 'pumpkin', 'bunny', 'leprechaun', 'cupid', 'fourthOfJuly', 'pilgrim', 'newYear'],
 };
 
 export const COLOR_FIELDS = {
@@ -27,11 +37,20 @@ export const COLOR_FIELDS = {
   hairColor: HAIR_COLORS,
   eyeColor: EYE_COLORS,
   outfitColor: OUTFIT_COLORS,
+  accentColor: ACCENT_COLORS,
+  bottomColor: BOTTOM_COLORS,
+  shoeColor: SHOE_COLORS,
   background: BG_COLORS,
 };
 
-export const EXPRESSIONS = ['neutral', 'happy', 'laugh', 'wink', 'sad', 'surprised', 'thinking', 'angry', 'love', 'sleepy'];
+export const EXPRESSIONS = ['neutral', 'happy', 'laugh', 'wink', 'smug', 'proud', 'love', 'kiss', 'starstruck', 'silly',
+  'surprised', 'thinking', 'skeptical', 'nervous', 'sad', 'cry', 'angry', 'sleepy'];
 export const PROPS = ['none', 'coffee', 'thumbsup', 'wave', 'party', 'heart', 'laptop', 'ooo', 'question', 'fire', 'sparkle', 'zzz', 'idea', 'check'];
+export const POSES = ['stand', 'wave', 'cheer', 'hips', 'shrug', 'point', 'think', 'thumbsup', 'hold'];
+export const BODIES = ['bust', 'full'];
+
+export const STICKER_GROUPS = ['Everyday', 'Full body', 'Spooky', 'Holidays'];
+export const stickerGroup = (s) => s.group || (s.body === 'full' ? 'Full body' : 'Everyday');
 
 export const STICKERS = [
   { id: 'hi', expression: 'happy', prop: 'wave', caption: 'Hi!' },
@@ -41,15 +60,55 @@ export const STICKERS = [
   { id: 'lol', expression: 'laugh', prop: 'none', caption: 'LOL' },
   { id: 'party', expression: 'laugh', prop: 'party', caption: 'Woohoo!' },
   { id: 'thanks', expression: 'love', prop: 'heart', caption: 'Thank you!' },
+  { id: 'amazing', expression: 'starstruck', prop: 'sparkle', caption: 'Amazing!' },
   { id: 'hmm', expression: 'thinking', prop: 'question', caption: 'Hmm...' },
+  { id: 'really', expression: 'skeptical', prop: 'none', caption: 'Really?' },
   { id: 'idea', expression: 'surprised', prop: 'idea', caption: 'Idea!' },
   { id: 'mind-blown', expression: 'surprised', prop: 'sparkle', caption: 'Mind blown' },
   { id: 'ship-it', expression: 'wink', prop: 'fire', caption: 'Ship it' },
   { id: 'heads-down', expression: 'neutral', prop: 'laptop', caption: 'Heads down' },
   { id: 'ooo', expression: 'happy', prop: 'ooo', caption: 'Out of office' },
+  { id: 'hehe', expression: 'silly', prop: 'none', caption: 'Hehe' },
+  { id: 'love-it', expression: 'kiss', prop: 'heart', caption: 'Love it' },
+  { id: 'uh-oh', expression: 'nervous', prop: 'none', caption: 'Uh oh' },
   { id: 'tired', expression: 'sleepy', prop: 'zzz', caption: 'Need sleep' },
   { id: 'oh-no', expression: 'sad', prop: 'none', caption: 'Oh no' },
+  { id: 'sad-day', expression: 'cry', prop: 'none', caption: 'Sad day' },
   { id: 'grr', expression: 'angry', prop: 'none', caption: 'Grr' },
+  // Full body
+  { id: 'hello', body: 'full', pose: 'wave', expression: 'happy', prop: 'none', caption: 'Hello!' },
+  { id: 'yay', body: 'full', pose: 'cheer', expression: 'laugh', prop: 'party', caption: 'Yay!' },
+  { id: 'great-job', body: 'full', pose: 'thumbsup', expression: 'proud', prop: 'none', caption: 'Great job!' },
+  { id: 'nailed-it', body: 'full', pose: 'hips', expression: 'smug', prop: 'sparkle', caption: 'Nailed it' },
+  { id: 'no-idea', body: 'full', pose: 'shrug', expression: 'skeptical', prop: 'none', caption: 'No idea' },
+  { id: 'look', body: 'full', pose: 'point', expression: 'happy', prop: 'none', caption: 'Check this out' },
+  { id: 'pondering', body: 'full', pose: 'think', expression: 'thinking', prop: 'question', caption: 'Let me think' },
+  { id: 'coffee-time', body: 'full', pose: 'hold', expression: 'happy', prop: 'coffee', caption: 'Coffee time' },
+  { id: 'deadline', body: 'full', pose: 'hold', expression: 'nervous', prop: 'laptop', caption: 'Deadline!' },
+  { id: 'brb', body: 'full', pose: 'wave', expression: 'wink', prop: 'ooo', caption: 'BRB' },
+  { id: 'on-fire', body: 'full', pose: 'cheer', expression: 'starstruck', prop: 'fire', caption: 'On fire!' },
+  { id: 'gotta-go', body: 'full', pose: 'stand', expression: 'cry', prop: 'none', caption: 'Bye...' },
+  // Spooky (filters)
+  { id: 'braaains', group: 'Spooky', filter: 'zombie', body: 'full', pose: 'point', expression: 'surprised', caption: 'Braaains' },
+  { id: 'dead-tired', group: 'Spooky', filter: 'skeleton', expression: 'sleepy', prop: 'zzz', caption: 'Dead tired' },
+  { id: 'spooky', group: 'Spooky', filter: 'skeleton', body: 'full', pose: 'cheer', expression: 'laugh', caption: 'Spooky!' },
+  { id: 'rawr', group: 'Spooky', filter: 'monster', expression: 'angry', caption: 'Rawr!' },
+  { id: 'bite', group: 'Spooky', filter: 'vampire', expression: 'smug', caption: 'I vant coffee' },
+  { id: 'abducted', group: 'Spooky', filter: 'alien', expression: 'surprised', prop: 'question', caption: 'Take me to your leader' },
+  { id: 'beep-boop', group: 'Spooky', filter: 'robot', body: 'full', pose: 'wave', expression: 'happy', caption: 'Beep boop' },
+  // Holidays (costumes)
+  { id: 'ho-ho-ho', group: 'Holidays', costume: 'santa', body: 'full', pose: 'hips', expression: 'laugh', caption: 'Ho ho ho!' },
+  { id: 'happy-holidays', group: 'Holidays', costume: 'holidaySweater', expression: 'happy', prop: 'sparkle', caption: 'Happy holidays' },
+  { id: 'elfie', group: 'Holidays', costume: 'elf', expression: 'wink', prop: 'check', caption: 'Elf approved' },
+  { id: 'reindeer', group: 'Holidays', costume: 'reindeer', expression: 'silly', caption: 'Sleigh it' },
+  { id: 'new-year', group: 'Holidays', costume: 'newYear', body: 'full', pose: 'cheer', expression: 'starstruck', prop: 'party', caption: 'Happy New Year!' },
+  { id: 'be-mine', group: 'Holidays', costume: 'cupid', body: 'full', pose: 'stand', expression: 'love', prop: 'heart', caption: 'Be mine' },
+  { id: 'lucky', group: 'Holidays', costume: 'leprechaun', expression: 'wink', caption: 'Feeling lucky' },
+  { id: 'hoppy', group: 'Holidays', costume: 'bunny', expression: 'happy', caption: 'Hoppy spring!' },
+  { id: 'fourth', group: 'Holidays', costume: 'fourthOfJuly', body: 'full', pose: 'cheer', expression: 'laugh', prop: 'sparkle', caption: 'Happy 4th!' },
+  { id: 'boo', group: 'Holidays', costume: 'witch', body: 'full', pose: 'hips', expression: 'smug', caption: 'Boo!' },
+  { id: 'trick-or-treat', group: 'Holidays', costume: 'pumpkin', expression: 'laugh', caption: 'Trick or treat' },
+  { id: 'thankful', group: 'Holidays', costume: 'pilgrim', expression: 'proud', caption: 'Thankful' },
 ];
 
 export const DEFAULT_AVATAR = {
@@ -58,8 +117,9 @@ export const DEFAULT_AVATAR = {
   eyes: 'round', eyeColor: EYE_COLORS[0],
   brows: 'arched', nose: 'button',
   facialHair: 'none', glasses: 'none', headwear: 'none', earrings: 'none',
-  outfit: 'tshirt', outfitColor: OUTFIT_COLORS[0],
-  background: BG_COLORS[0], freckles: 'no',
+  outfit: 'tshirt', outfitColor: OUTFIT_COLORS[0], accentColor: ACCENT_COLORS[0], pattern: 'plain',
+  bottoms: 'jeans', bottomColor: BOTTOM_COLORS[0], shoes: 'sneakers', shoeColor: SHOE_COLORS[0],
+  bodyShape: 'average', background: BG_COLORS[0], freckles: 'no', filter: 'none', costume: 'none',
 };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -89,6 +149,9 @@ export function randomAvatar(rand = Math.random) {
   if (rand() < 0.65) cfg.headwear = 'none';
   if (rand() < 0.6) cfg.facialHair = 'none';
   if (rand() < 0.7) cfg.freckles = 'no';
+  if (rand() < 0.65) cfg.pattern = 'plain';
+  cfg.filter = 'none';
+  cfg.costume = 'none';
   return cfg;
 }
 
@@ -157,26 +220,35 @@ function hairFront(style, c) {
 }
 
 // ---------- eyes ----------
+const HEART_D = 'M0 12C-12 4-15-3-11-8C-7-12-2-10 0-6C2-10 7-12 11-8C15-3 12 4 0 12Z';
+const LID_AMOUNT = { sleepy: 1.1, smug: 0.95, skeptical: 0.75 };
+
 function eye(shape, color, expr, isRight) {
   const cx = 82, cy = 92;
-  const closedSmile = `<path d="M74 93Q82 85 90 93" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  if (expr === 'laugh') return closedSmile;
-  if (expr === 'wink' && isRight) return closedSmile;
+  const line = (d) => `<path d="${d}" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const closedHappy = line('M74 93Q82 85 90 93');
+  if (['laugh', 'kiss', 'proud'].includes(expr)) return closedHappy;
+  if (expr === 'wink' && isRight) return closedHappy;
+  if (expr === 'silly' && isRight) return line('M76 87L88 92L76 97');
+  if (expr === 'cry') return line('M74 90Q82 97 90 90');
   if (expr === 'love') return `<path d="M82 99C74 93 72 88 75 85C78 82 81 84 82 86C83 84 86 82 89 85C92 88 90 93 82 99Z" fill="#e11d48"/>`;
+  if (expr === 'starstruck') return `<path d="M82 81L85 88.5L93 89L87 94L89 102L82 97.5L75 102L77 94L71 89L79 88.5Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.4" stroke-linejoin="round"/>`;
   let rx = 8, ry = 8;
   if (shape === 'almond') { rx = 9; ry = 5.5; }
   if (shape === 'wide') { rx = 9.5; ry = 9.5; }
   if (expr === 'surprised') { rx += 1.5; ry += 2.5; }
-  const look = expr === 'thinking' ? { x: 2.5, y: -3 } : { x: 0, y: 0 };
-  const ir = Math.min(ry, 5);
+  const look = expr === 'thinking' ? { x: 2.5, y: -3 }
+    : expr === 'smug' || expr === 'skeptical' ? { x: 2.5, y: 0 }
+    : expr === 'nervous' ? { x: -2, y: 0 } : { x: 0, y: 0 };
+  const ir = expr === 'nervous' ? Math.min(ry, 3.2) : Math.min(ry, 5);
   let s = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#ffffff"/>`
     + `<circle cx="${cx + look.x}" cy="${cy + look.y}" r="${ir}" fill="${color}"/>`
-    + `<circle cx="${cx + look.x}" cy="${cy + look.y}" r="${ir * 0.45}" fill="#111111"/>`
+    + `<circle cx="${cx + look.x}" cy="${cy + look.y}" r="${(ir * 0.45).toFixed(2)}" fill="#111111"/>`
     + `<circle cx="${cx + look.x + 1.6}" cy="${cy + look.y - 1.6}" r="1.3" fill="#ffffff"/>`
     + `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
-  const lidded = shape === 'sleepy' || expr === 'sleepy';
-  if (lidded) {
-    const lidY = cy - ry + ry * (expr === 'sleepy' ? 1.1 : 0.8);
+  const amount = LID_AMOUNT[expr] ?? (shape === 'sleepy' ? 0.8 : 0);
+  if (amount) {
+    const lidY = cy - ry + ry * amount;
     s += `<path d="M${cx - rx - 1} ${cy - ry - 1}H${cx + rx + 1}V${lidY}H${cx - rx - 1}Z" fill="var(--lid)"/>`
       + `<path d="M${cx - rx} ${lidY}H${cx + rx}" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
   }
@@ -191,22 +263,25 @@ function eyes(cfg, expr) {
 }
 
 // ---------- brows ----------
+const BROW_TF = {
+  angry: 'rotate(14 82 77) translate(0 2)',
+  sad: 'rotate(-12 82 77)', cry: 'rotate(-14 82 77)', nervous: 'rotate(-10 82 77) translate(0 -2)',
+  surprised: 'translate(0 -6)', starstruck: 'translate(0 -4)', proud: 'translate(0 -2)', kiss: 'translate(0 -2)',
+  smug: 'rotate(5 82 77) translate(0 1)',
+};
+// Asymmetric expressions: [viewer-left brow, viewer-right brow]
+const BROW_PAIR = {
+  thinking: ['translate(0 -3) rotate(-6 82 77)', ''],
+  skeptical: ['translate(0 -5) rotate(-8 82 77)', 'rotate(10 82 77) translate(0 2)'],
+};
 function brows(style, color, expr) {
   let d = 'M72 78Q82 72 92 77', w = 3;
   if (style === 'straight') d = 'M72 77L92 77';
   if (style === 'thick') { d = 'M71 78Q82 73 93 77'; w = 5.5; }
   if (style === 'thin') { d = 'M73 78Q82 71 91 76'; w = 1.8; }
-  let tf = '';
-  if (expr === 'angry') tf = 'rotate(14 82 77) translate(0 2)';
-  if (expr === 'sad') tf = 'rotate(-12 82 77)';
-  if (expr === 'surprised') tf = 'translate(0 -6)';
-  if (expr === 'thinking') tf = 'translate(0 -3) rotate(-6 82 77)';
-  const p = `<path d="${d}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" fill="none" transform="${tf}"/>`;
-  if (expr === 'thinking') {
-    // One brow raised.
-    return `<g>${p}</g><g transform="${MIRROR}"><path d="${d}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" fill="none"/></g>`;
-  }
-  return both(p);
+  const p = (tf) => `<path d="${d}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" fill="none"${tf ? ` transform="${tf}"` : ''}/>`;
+  if (BROW_PAIR[expr]) return `<g>${p(BROW_PAIR[expr][0])}</g><g transform="${MIRROR}">${p(BROW_PAIR[expr][1])}</g>`;
+  return both(p(BROW_TF[expr] || ''));
 }
 
 // ---------- nose / mouth ----------
@@ -221,18 +296,38 @@ function nose(style, skin) {
 }
 
 function mouth(expr) {
-  const st = `stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"`;
+  const st = (w = 3) => `stroke="${INK}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  const open = `<path d="M83 119Q100 147 117 119Z" fill="#5b1a1a" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M90 133Q100 127 110 133Q104 141 100 141Q96 141 90 133Z" fill="#e06b78"/><path d="M85 120H115" stroke="#ffffff" stroke-width="3"/>`;
   switch (expr) {
     case 'happy':
-    case 'love': return `<path d="M86 121Q100 136 114 121" ${st}/>`;
-    case 'laugh': return `<path d="M83 119Q100 147 117 119Z" fill="#5b1a1a" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M90 133Q100 127 110 133Q104 141 100 141Q96 141 90 133Z" fill="#e06b78"/><path d="M85 120H115" stroke="#ffffff" stroke-width="3"/>`;
-    case 'wink': return `<path d="M87 124Q102 133 115 119" ${st}/>`;
-    case 'sad': return `<path d="M88 130Q100 120 112 130" ${st}/>`;
+    case 'love': return `<path d="M86 121Q100 136 114 121" ${st()}/>`;
+    case 'laugh':
+    case 'starstruck': return open;
+    case 'wink': return `<path d="M87 124Q102 133 115 119" ${st()}/>`;
+    case 'sad': return `<path d="M88 130Q100 120 112 130" ${st()}/>`;
     case 'surprised': return `<ellipse cx="100" cy="127" rx="6.5" ry="8.5" fill="#5b1a1a" stroke="${INK}" stroke-width="2"/>`;
-    case 'thinking': return `<path d="M90 127Q99 125 110 121" ${st}/>`;
-    case 'angry': return `<path d="M87 129Q100 122 113 129" ${st.replace('stroke-width="3"', 'stroke-width="3.4"')}/>`;
+    case 'thinking': return `<path d="M90 127Q99 125 110 121" ${st()}/>`;
+    case 'angry': return `<path d="M87 129Q100 122 113 129" ${st(3.4)}/>`;
     case 'sleepy': return `<ellipse cx="100" cy="126" rx="4" ry="5" fill="#5b1a1a"/>`;
-    default: return `<path d="M89 124Q100 128 111 124" ${st}/>`;
+    case 'silly': return `<path d="M95 127Q95 141 101 141Q107 141 106 127Z" fill="#e06b78" stroke="${INK}" stroke-width="1.8"/><path d="M86 121Q100 136 114 121" ${st()}/>`;
+    case 'cry': return `<path d="M86 133Q100 115 114 133Q100 126 86 133Z" fill="#5b1a1a" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    case 'nervous': return `<path d="M84 127Q88 123 92 127T100 127T108 127T116 127" ${st(2.6)}/>`;
+    case 'skeptical': return `<path d="M89 127L111 123" ${st()}/>`;
+    case 'kiss': return `<path d="M97 119Q105 121 100 125Q106 129 97 132" ${st(2.8)}/>`;
+    case 'smug': return `<path d="M90 126Q104 128 114 119" ${st()}/>`;
+    case 'proud': return `<path d="M84 120Q100 141 116 120Z" fill="#ffffff" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M86 122H114" stroke="${INK}" stroke-width="1.2" opacity="0.4"/>`;
+    default: return `<path d="M89 124Q100 128 111 124" ${st()}/>`;
+  }
+}
+
+// Little extras that sell an expression: tears, sweat drops, kiss hearts.
+function expressionExtras(expr) {
+  switch (expr) {
+    case 'cry': return both(`<path d="M79 97Q74 112 77 126Q80 131 83 126Q85 112 81 97Z" fill="#60a5fa" opacity="0.85"/>`);
+    case 'nervous': return `<path d="M138 58Q131 71 134 77Q138 82 142 77Q145 71 138 58Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1"/>`;
+    case 'kiss': return `<path transform="translate(126 112) scale(0.6)" d="${HEART_D}" fill="#f43f5e"/>`;
+    case 'angry': return `<path d="M134 62l6 6M140 62l-6 6M131 65h12M137 59v12" stroke="#ef4444" stroke-width="2.4" stroke-linecap="round" opacity="0.9"/>`;
+    default: return '';
   }
 }
 
@@ -273,14 +368,156 @@ function earrings(style) {
   return '';
 }
 
-function outfit(style, color, skin) {
+let patternSeq = 0;
+/** Overlay a fabric pattern on the given path. Pattern ids are unique per render call. */
+function patternOverlay(kind, base, accent, d) {
+  if (kind === 'plain' || !d) return '';
+  const c = accent === base ? shade(base, 0.45) : accent;
+  const id = `lkp${++patternSeq}`;
+  let tile;
+  if (kind === 'stripes') tile = `<pattern id="${id}" patternUnits="userSpaceOnUse" width="10" height="10"><rect width="10" height="4" fill="${c}" opacity="0.6"/></pattern>`;
+  else if (kind === 'dots') tile = `<pattern id="${id}" patternUnits="userSpaceOnUse" width="12" height="12"><circle cx="6" cy="6" r="2" fill="${c}" opacity="0.75"/></pattern>`;
+  else tile = `<pattern id="${id}" patternUnits="userSpaceOnUse" width="16" height="16"><rect width="16" height="5" fill="${c}" opacity="0.35"/><rect width="5" height="16" fill="${c}" opacity="0.35"/><rect x="11" width="1.5" height="16" fill="${shade(base, -0.35)}" opacity="0.5"/></pattern>`;
+  return `<defs>${tile}</defs><path d="${d}" fill="url(#${id})"/>`;
+}
+
+// Head-and-shoulders clothing.
+function outfit(cfg) {
+  const { outfit: style, outfitColor: color, skin, accentColor: accent, pattern } = cfg;
   const dark = shade(color, -0.22), light = shade(color, 0.25);
-  const body = `<path d="M28 200C30 168 56 152 86 148H114C144 152 170 168 172 200Z" fill="${color}"/>`;
+  const BODY = 'M28 200C30 168 56 152 86 148H114C144 152 170 168 172 200Z';
+  const TANK = 'M60 200C62 178 68 164 76 152H84Q100 176 116 152H124C132 164 138 178 140 200Z';
+  const body = `<path d="${BODY}" fill="${color}"/>` + patternOverlay(pattern, color, accent, BODY);
+  const crew = `<path d="M86 148Q100 164 114 148Z" fill="${skin}"/><path d="M85 148Q100 166 115 148" stroke="${dark}" stroke-width="4" fill="none"/>`;
   switch (style) {
     case 'hoodie': return body + `<path d="M64 154Q100 186 136 154Q124 144 100 144Q76 144 64 154Z" fill="${dark}"/><path d="M92 166L90 186M108 166L110 186" stroke="${light}" stroke-width="2.5" stroke-linecap="round"/>`;
-    case 'collar': return body + `<path d="M86 148L100 172L114 148Z" fill="${skin}"/><path d="M84 146L100 172L88 176L76 156Z" fill="#ffffff"/><path d="M116 146L100 172L112 176L124 156Z" fill="#ffffff"/><path d="M100 172V200" stroke="${dark}" stroke-width="1.5"/><circle cx="100" cy="184" r="1.8" fill="${dark}"/>`;
+    case 'collar': return body + `<path d="M86 148L100 172L114 148Z" fill="${skin}"/><path d="M84 146L100 172L88 176L76 156Z" fill="${accent}"/><path d="M116 146L100 172L112 176L124 156Z" fill="${accent}"/><path d="M100 172V200" stroke="${dark}" stroke-width="1.5"/><circle cx="100" cy="184" r="1.8" fill="${dark}"/>`;
     case 'sweater': return body + `<path d="M84 148Q100 162 116 148" stroke="${dark}" stroke-width="7" fill="none"/><path d="M40 182H160" stroke="${light}" stroke-width="3" opacity="0.5" stroke-dasharray="6 5"/>`;
+    case 'longsleeve': return body + crew + `<path d="M58 166L52 200M142 166L148 200" stroke="${dark}" stroke-width="1.5" opacity="0.6"/>`;
+    case 'blazer': return body + `<path d="M84 148H116L100 200Z" fill="${accent}"/><path d="M88 147L100 160L112 147" stroke="${shade(accent, -0.25)}" stroke-width="2" fill="none"/>`
+      + both(`<path d="M84 147L100 196L84 200L70 160Z" fill="${dark}"/>`) + `<circle cx="100" cy="196" r="2" fill="${shade(color, -0.45)}"/>`;
+    case 'tank': return `<path d="${BODY}" fill="${skin}"/><path d="${TANK}" fill="${color}"/>` + patternOverlay(pattern, color, accent, TANK);
+    case 'dress': {
+      const D = 'M66 200C68 180 72 166 78 156L80 150H86V160Q100 172 114 160V150H120L122 156C128 166 132 180 134 200Z';
+      return `<path d="${BODY}" fill="${skin}"/><path d="${D}" fill="${color}"/>` + patternOverlay(pattern, color, accent, D) + `<path d="M86 160Q100 172 114 160" stroke="${dark}" stroke-width="2" fill="none"/>`;
+    }
+    case 'jersey': return body + `<path d="M86 148L100 170L114 148Z" fill="${skin}"/><path d="M85 147L100 170L115 147" stroke="${accent}" stroke-width="5" fill="none" stroke-linejoin="round"/>`
+      + both(`<path d="M44 172L60 158" stroke="${accent}" stroke-width="5"/>`) + `<text x="100" y="196" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="20" fill="${accent}">1</text>`;
     default: return body + `<path d="M86 148Q100 164 114 148Z" fill="${skin}"/><path d="M85 148Q100 166 115 148" stroke="${dark}" stroke-width="3" fill="none"/>`;
+  }
+}
+
+// ---------- full body ----------
+const BODY_W = { slim: [27, 19], average: [32, 22], broad: [38, 27] }; // [shoulder half-width, hip half-width]
+const TOP_Y = 98, SHOULDER_Y = 108, WAIST_Y = 196, ANKLE_Y = 320;
+const HEAD_TF = 'translate(38 6) scale(0.62)'; // places the 200x200 head art on the 200x340 canvas
+// Arm joints as offsets from each shoulder: [elbowX, elbowY, handX, handY]. Left = viewer's left.
+const POSE_ARMS = {
+  stand: { l: [-7, 42, -9, 82], r: [7, 42, 9, 82] },
+  wave: { l: [-7, 42, -9, 82], r: [26, -14, 34, -52] },
+  cheer: { l: [-24, -26, -30, -64], r: [24, -26, 30, -64] },
+  hips: { l: [-24, 40, 4, 82], r: [24, 40, -4, 82] },
+  shrug: { l: [-12, 40, -38, 28], r: [12, 40, 38, 28] },
+  point: { l: [-7, 42, -9, 82], r: [32, 10, 62, 2] },
+  think: { l: [-7, 42, -9, 82], r: [16, 40, -14, -10] },
+  thumbsup: { l: [-7, 42, -9, 82], r: [20, 38, 30, 6] },
+  hold: { l: [-4, 42, 16, 66], r: [4, 42, -16, 66] },
+};
+const SLEEVES = { tshirt: 'short', jersey: 'short', tank: 'none', dress: 'none' }; // others: long
+
+function torsoPath(w, hw, bottom = WAIST_Y) {
+  return `M${100 - w} ${TOP_Y + 16}Q${100 - w} ${TOP_Y + 2} ${100 - w + 12} ${TOP_Y}H${100 + w - 12}Q${100 + w} ${TOP_Y + 2} ${100 + w} ${TOP_Y + 16}L${100 + hw + 3} ${bottom}H${100 - hw - 3}Z`;
+}
+
+function fullTop(cfg, w, hw) {
+  const { outfit: style, outfitColor: color, skin, accentColor: accent, pattern } = cfg;
+  const dark = shade(color, -0.22), light = shade(color, 0.25);
+  const T = torsoPath(w, hw);
+  const base = (d = T) => `<path d="${d}" fill="${color}"/>` + patternOverlay(pattern, color, accent, d);
+  const y = TOP_Y;
+  const crew = `<path d="M90 ${y}Q100 ${y + 12} 110 ${y}Z" fill="${skin}"/><path d="M89 ${y}Q100 ${y + 13} 111 ${y}" stroke="${dark}" stroke-width="3" fill="none"/>`;
+  switch (style) {
+    case 'hoodie': return base() + `<path d="M80 ${y + 2}Q100 ${y + 22} 120 ${y + 2}Q112 ${y - 6} 100 ${y - 6}Q88 ${y - 6} 80 ${y + 2}Z" fill="${dark}"/><path d="M95 ${y + 12}L94 ${y + 32}M105 ${y + 12}L106 ${y + 32}" stroke="${light}" stroke-width="2" stroke-linecap="round"/><path d="M84 ${y + 64}H116L120 ${y + 90}H80Z" fill="${dark}" opacity="0.6"/>`;
+    case 'collar': return base() + `<path d="M92 ${y}L100 ${y + 14}L108 ${y}Z" fill="${skin}"/>` + both(`<path d="M90 ${y - 2}L100 ${y + 14}L92 ${y + 18}L84 ${y + 6}Z" fill="${accent}"/>`) + `<path d="M100 ${y + 14}V${WAIST_Y}" stroke="${dark}" stroke-width="1.2"/>${[34, 52, 70].map((o) => `<circle cx="100" cy="${y + o}" r="1.5" fill="${dark}"/>`).join('')}<rect x="${100 - hw - 3}" y="${WAIST_Y - 7}" width="${2 * hw + 6}" height="7" fill="#3f2a1d"/><rect x="96" y="${WAIST_Y - 7}" width="8" height="7" fill="#d4a017"/>`;
+    case 'sweater': return base() + `<path d="M88 ${y}Q100 ${y + 11} 112 ${y}" stroke="${dark}" stroke-width="5" fill="none"/><path d="M${100 - hw - 3} ${WAIST_Y - 5}H${100 + hw + 3}" stroke="${dark}" stroke-width="10"/>`;
+    case 'longsleeve': return base() + crew;
+    case 'blazer': return base() + `<path d="M88 ${y}H112L100 ${y + 58}Z" fill="${accent}"/>` + both(`<path d="M88 ${y}L100 ${y + 58}L88 ${y + 66}L82 ${y + 12}Z" fill="${dark}"/>`) + `<circle cx="100" cy="${y + 68}" r="2" fill="${shade(color, -0.45)}"/><circle cx="100" cy="${y + 82}" r="2" fill="${shade(color, -0.45)}"/>`;
+    case 'tank': {
+      const K = `M${100 - w + 9} ${y}H${100 - w + 17}Q100 ${y + 22} ${100 + w - 17} ${y}H${100 + w - 9}L${100 + hw + 3} ${WAIST_Y}H${100 - hw - 3}Z`;
+      return `<path d="${T}" fill="${skin}"/>` + base(K);
+    }
+    case 'dress': {
+      const D = `M${100 - w + 10} ${y}H${100 - w + 15}Q100 ${y + 22} ${100 + w - 15} ${y}H${100 + w - 10}L${100 + hw + 2} ${WAIST_Y - 10}L${100 + hw + 24} 266H${100 - hw - 24}L${100 - hw - 2} ${WAIST_Y - 10}Z`;
+      return `<path d="${T}" fill="${skin}"/>` + base(D) + `<path d="M${100 - hw - 2} ${WAIST_Y - 12}H${100 + hw + 2}" stroke="${accent === color ? dark : accent}" stroke-width="5"/>`;
+    }
+    case 'jersey': return base() + `<path d="M90 ${y}L100 ${y + 16}L110 ${y}Z" fill="${skin}"/><path d="M89 ${y}L100 ${y + 16}L111 ${y}" stroke="${accent}" stroke-width="3.5" fill="none" stroke-linejoin="round"/>`
+      + both(`<path d="M${100 - w + 3} ${y + 14}L${100 - hw - 2} ${WAIST_Y}" stroke="${accent}" stroke-width="4"/>`) + `<text x="100" y="${y + 60}" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="30" fill="${accent}">1</text>`;
+    default: return base() + `<path d="M90 ${y}Q100 ${y + 12} 110 ${y}Z" fill="${skin}"/><path d="M89 ${y}Q100 ${y + 13} 111 ${y}" stroke="${dark}" stroke-width="2.5" fill="none"/>`;
+  }
+}
+
+function fullBottoms(cfg, hw) {
+  const { bottoms, bottomColor: c, skin } = cfg;
+  const dark = shade(c, -0.25), light = shade(c, 0.3);
+  const L0 = 100 - hw, R0 = 100 + hw;
+  const legs = both(`<rect x="${L0 + 1}" y="${WAIST_Y - 8}" width="${hw - 4}" height="${ANKLE_Y - WAIST_Y + 6}" rx="6" fill="${skin}"/>`);
+  if (cfg.outfit === 'dress') return legs;
+  const pants = `M${L0 - 3} ${WAIST_Y - 8}H${R0 + 3}L${R0 + 1} ${ANKLE_Y}H102L100 ${WAIST_Y + 30}L98 ${ANKLE_Y}H${L0 - 1}Z`;
+  switch (bottoms) {
+    case 'shorts': return legs + `<path d="M${L0 - 3} ${WAIST_Y - 8}H${R0 + 3}L${R0 + 5} 252H102L100 ${WAIST_Y + 30}L98 252H${L0 - 5}Z" fill="${c}"/>` + both(`<path d="M${L0 - 4} 246H98" stroke="${dark}" stroke-width="2"/>`);
+    case 'skirt': return legs + `<path d="M${L0 - 3} ${WAIST_Y - 8}H${R0 + 3}L${R0 + 18} 258H${L0 - 18}Z" fill="${c}"/><path d="M${L0 - 3} ${WAIST_Y - 6}H${R0 + 3}" stroke="${dark}" stroke-width="4"/>` + both(`<path d="M${100 - hw / 2} ${WAIST_Y + 2}L${100 - hw / 2 - 8} 256" stroke="${dark}" stroke-width="1.5" opacity="0.6"/>`);
+    case 'joggers': return `<path d="${pants}" fill="${c}"/>` + both(`<rect x="${L0 - 1}" y="${ANKLE_Y - 12}" width="${hw - 1}" height="12" rx="3" fill="${dark}"/>`) + `<path d="M97 ${WAIST_Y - 6}L95 ${WAIST_Y + 10}M103 ${WAIST_Y - 6}L105 ${WAIST_Y + 10}" stroke="${light}" stroke-width="1.6" stroke-linecap="round"/>`;
+    case 'chinos': return `<path d="${pants}" fill="${c}"/>` + both(`<path d="M${100 - hw / 2 - 1} ${WAIST_Y + 6}V${ANKLE_Y - 2}" stroke="${dark}" stroke-width="1.2" opacity="0.7"/>`);
+    default: return `<path d="${pants}" fill="${c}"/>` + both(`<path d="M${100 - hw / 2 - 1} ${WAIST_Y + 12}V${ANKLE_Y - 2}" stroke="${light}" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.8"/><path d="M${L0} ${WAIST_Y + 4}Q${L0 + 8} ${WAIST_Y + 8} ${L0 + 12} ${WAIST_Y - 6}" stroke="${light}" stroke-width="1.2" fill="none"/>`);
+  }
+}
+
+function fullShoes(cfg, hw) {
+  const { shoes, shoeColor: c, skin } = cfg;
+  const cx = 100 + hw / 2 + 1.5; // right foot; mirrored for the left
+  const sole = c === '#f8fafc' ? '#cbd5e1' : '#ffffff';
+  const st = `stroke="${INK}" stroke-width="1.4" stroke-linejoin="round"`;
+  let s;
+  switch (shoes) {
+    case 'boots': s = `<path d="M${cx - 10} 300H${cx + 6}V316Q${cx + 16} 318 ${cx + 16} 328H${cx - 10}Z" fill="${c}" ${st}/><rect x="${cx - 10}" y="325" width="26" height="4" rx="1.5" fill="#3f2a1d"/>`; break;
+    case 'dress': s = `<path d="M${cx - 8} 317H${cx + 4}Q${cx + 16} 319 ${cx + 17} 327H${cx - 8}Z" fill="${c}" ${st}/><rect x="${cx - 8}" y="325" width="6" height="4" fill="${INK}"/><path d="M${cx + 2} 320L${cx + 9} 322" stroke="#ffffff" stroke-width="1.4" opacity="0.6"/>`; break;
+    case 'sandals': s = `<path d="M${cx - 8} 317H${cx + 4}Q${cx + 14} 319 ${cx + 14} 326H${cx - 8}Z" fill="${skin}"/><path d="M${cx - 6} 319L${cx + 8} 324M${cx - 6} 324L${cx + 2} 318" stroke="${c}" stroke-width="2.6"/><rect x="${cx - 9}" y="325" width="25" height="3.5" rx="1.5" fill="#8b5a2b"/>`; break;
+    default: s = `<path d="M${cx - 9} 315H${cx + 5}Q${cx + 15} 317 ${cx + 16} 327H${cx - 9}Z" fill="${c}" ${st}/><rect x="${cx - 9}" y="324" width="25" height="5" rx="2.5" fill="${sole}" ${st}/><path d="M${cx - 2} 317L${cx + 4} 321" stroke="${sole}" stroke-width="1.6"/>`;
+  }
+  return both(s);
+}
+
+function arms(cfg, pose, w) {
+  const skin = cfg.skin, edge = shade(skin, -0.3);
+  const sleeve = SLEEVES[cfg.outfit] || 'long';
+  const sleeveColor = cfg.outfitColor;
+  const P = POSE_ARMS[pose] || POSE_ARMS.stand;
+  const out = { arms: '', hands: '', handR: null, handL: null };
+  for (const side of ['l', 'r']) {
+    const sx = side === 'l' ? 100 - w + 5 : 100 + w - 5, sy = SHOULDER_Y;
+    const [ex, ey, hx, hy] = P[side];
+    const E = [sx + ex, sy + ey], H = [sx + hx, sy + hy];
+    const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const path = (pts) => 'M' + pts.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L');
+    out.arms += `<path d="${path([[sx, sy], E, H])}" stroke="${skin}" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (sleeve === 'long') out.arms += `<path d="${path([[sx, sy], E, lerp(E, H, 0.8)])}" stroke="${sleeveColor}" stroke-width="14.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (sleeve === 'short') out.arms += `<path d="${path([[sx, sy], lerp([sx, sy], E, 0.55)])}" stroke="${sleeveColor}" stroke-width="16" fill="none" stroke-linecap="round"/>`;
+    if (pose === 'thumbsup' && side === 'r') out.hands += `<rect x="${H[0] - 2.5}" y="${H[1] - 15}" width="5.5" height="13" rx="2.7" fill="${skin}" stroke="${edge}" stroke-width="1.2"/>`;
+    out.hands += `<circle cx="${H[0].toFixed(1)}" cy="${H[1].toFixed(1)}" r="7.5" fill="${skin}" stroke="${edge}" stroke-width="1.2"/>`;
+    if (pose === 'wave' && side === 'r') out.hands += `<path d="M${H[0] + 12} ${H[1] - 8}Q${H[0] + 18} ${H[1]} ${H[0] + 13} ${H[1] + 9}M${H[0] + 18} ${H[1] - 13}Q${H[0] + 26} ${H[1]} ${H[0] + 19} ${H[1] + 13}" stroke="#64748b" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+    out[side === 'l' ? 'handL' : 'handR'] = H;
+  }
+  return out;
+}
+
+// Things held in a hand when drawn full-body.
+function heldProp(name, a) {
+  const [hx, hy] = a.handR || [0, 0];
+  switch (name) {
+    case 'coffee': return `<g transform="translate(${(hx + 3).toFixed(1)} ${(hy - 6).toFixed(1)})"><path d="M-9 -12H9L7 9Q7 11 5 11H-5Q-7 11 -7 9Z" fill="#ffffff" stroke="${INK}" stroke-width="1.5"/><path d="M8.5 -7C15 -7 15 3 7.5 3" stroke="${INK}" stroke-width="1.5" fill="none"/><rect x="-8.4" y="-6" width="16.8" height="6" fill="#b45309"/><path d="M-3 -16C-5 -20 -1 -21 -3 -25M3 -16C1 -20 5 -21 3 -25" stroke="#94a3b8" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>`;
+    case 'laptop': return `<g transform="translate(100 ${(hy + 2).toFixed(1)})"><path d="M-32 -26H32L36 4H-36Z" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/><circle cy="-11" r="3" fill="#ffffff"/><path d="M-40 4H40" stroke="#475569" stroke-width="3" stroke-linecap="round"/></g>`;
+    case 'ooo': return `<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)})"><path d="M0 4V-12" stroke="#92400e" stroke-width="3"/><rect x="-24" y="-40" width="48" height="29" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="1.8"/><text y="-28" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="800" font-size="9.5" fill="#92400e">GONE</text><text y="-17" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="800" font-size="8" fill="#92400e">FISHIN'</text></g>`;
+    default: return '';
   }
 }
 
@@ -305,56 +542,240 @@ function prop(name, skin) {
   }
 }
 
+// ---------- filters & costumes ----------
+// A "look" adjusts the config (skin, clothes…) and adds overlay layers. Layers:
+//  back (behind head), ears, paint (face paint, under eyes), over (after mouth), top (on top of hair; hats),
+//  bustBack / fullBack (behind the body), bustBody / fullBody(w, hw) (on the clothes), fullLegs(hw).
+function mix(a, b, t) {
+  const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [p(a), p(b)];
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+const BONE = '#f1ede4', NIGHT = '#111827';
+const font = 'font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif"';
+const ribsBust = `<path d="M100 158V200" stroke="${BONE}" stroke-width="4" stroke-linecap="round"/>` + both(`<path d="M97 166Q82 160 70 172M97 178Q82 172 70 186M97 190Q84 186 74 198" stroke="${BONE}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`);
+const ribsFull = `<path d="M100 112V188" stroke="${BONE}" stroke-width="3" stroke-linecap="round"/>` + both(`<path d="M98 122Q88 118 80 126M98 136Q87 132 79 141M98 150Q88 146 81 156M98 164Q89 161 83 170" stroke="${BONE}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`) + `<path d="M88 182Q100 196 112 182" stroke="${BONE}" stroke-width="3" fill="none"/>`;
+const fang = (len) => both(`<path d="M92 122L95 ${122 + len}L98 122Z" fill="#ffffff" stroke="${INK}" stroke-width="0.8"/>`);
+
+const FILTERS = {
+  zombie: {
+    cfg: (c) => ({ skin: mix(c.skin, '#7fa36b', 0.65), eyeColor: '#9ca3af', outfitColor: mix(c.outfitColor, '#6b7280', 0.5), bottomColor: mix(c.bottomColor, '#6b7280', 0.4) }),
+    paint: () => both(`<ellipse cx="82" cy="101" rx="10" ry="4" fill="#3f4f35" opacity="0.4"/>`) + `<ellipse cx="124" cy="116" rx="7" ry="5" fill="#5b6b48" opacity="0.5"/>`,
+    over: () => `<path d="M112 60L130 74M115 62l-3 4M120 66l-3 4M125 70l-3 4" stroke="#3f2a2a" stroke-width="2" stroke-linecap="round"/><path d="M64 112l8 6" stroke="#3f2a2a" stroke-width="2"/>`,
+    bustBody: () => `<path d="M46 188l6-8 4 8 6-8M134 184l6-8 4 8 6-8" stroke="#1f2937" stroke-width="2.2" fill="none" opacity="0.6"/>`,
+    fullBody: (c, w, hw) => `<path d="M${100 - hw} 190l5-8 4 8 5-8 4 8M${100 + 4} 150l5-6 4 6" stroke="#1f2937" stroke-width="2" fill="none" opacity="0.6"/>`,
+  },
+  skeleton: {
+    cfg: () => ({ skin: BONE, hairStyle: 'bald', facialHair: 'none', outfit: 'longsleeve', outfitColor: NIGHT, bottomColor: NIGHT, pattern: 'plain', bottoms: 'joggers' }),
+    paint: () => both(`<ellipse cx="82" cy="92" rx="13.5" ry="12.5" fill="#1f2937" opacity="0.9"/><path d="M62 114Q72 122 82 119" stroke="#9ca3af" stroke-width="3" fill="none" opacity="0.6"/>`),
+    over: () => `<path d="M100 103L95 114H105Z" fill="#1f2937"/><path d="M87 124H113" stroke="#1f2937" stroke-width="1.6"/>${[91, 95.5, 100, 104.5, 109].map((x) => `<path d="M${x} 120V129" stroke="#1f2937" stroke-width="1.4"/>`).join('')}`,
+    bustBody: () => ribsBust,
+    fullBody: () => ribsFull,
+    fullLegs: (c, hw) => both(`<path d="M${100 - hw / 2 - 1} 206V250M${100 - hw / 2 - 1} 260V306" stroke="${BONE}" stroke-width="3" stroke-linecap="round"/><circle cx="${100 - hw / 2 - 1}" cy="255" r="4" fill="${BONE}"/>`),
+  },
+  monster: {
+    cfg: () => ({ skin: '#a78bfa', eyeColor: '#facc15' }),
+    paint: () => both(`<circle cx="66" cy="76" r="3" fill="#7c3aed" opacity="0.6"/><circle cx="72" cy="66" r="2" fill="#7c3aed" opacity="0.6"/><circle cx="64" cy="120" r="2.5" fill="#7c3aed" opacity="0.6"/>`),
+    over: () => fang(7),
+    top: () => both(`<path d="M68 52Q54 34 62 12Q70 32 82 44Z" fill="#fde68a" stroke="#a16207" stroke-width="1.6"/>`),
+  },
+  vampire: {
+    cfg: (c) => ({ skin: mix(c.skin, '#ece8f4', 0.7), eyeColor: '#dc2626', outfit: 'blazer', outfitColor: NIGHT, accentColor: '#f8fafc' }),
+    back: () => both(`<path d="M30 168L44 66L86 140Z" fill="#7f1d1d"/><path d="M36 160L46 82L80 140Z" fill="#b91c1c"/>`),
+    over: () => fang(9),
+    paint: () => both(`<ellipse cx="82" cy="101" rx="9" ry="3" fill="#6b21a8" opacity="0.25"/>`),
+  },
+  alien: {
+    cfg: () => ({ skin: '#86efac', hairStyle: 'bald', facialHair: 'none', glasses: 'none' }),
+    over: () => both(`<path d="M64 90Q70 74 94 85Q92 104 78 104Q64 102 64 90Z" fill="${NIGHT}"/><ellipse cx="74" cy="88" rx="3.5" ry="2.2" fill="#ffffff" opacity="0.85"/>`),
+    top: () => both(`<path d="M88 46Q82 26 72 16" stroke="#4ade80" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="71" cy="14" r="5.5" fill="#facc15"/>`),
+  },
+  robot: {
+    cfg: () => ({ skin: '#cbd5e1', hairStyle: 'bald', facialHair: 'none', glasses: 'none' }),
+    paint: () => `<path d="M58 70H142M58 132H142" stroke="#94a3b8" stroke-width="1.5"/>` + both(`<circle cx="56" cy="99" r="4" fill="#64748b"/><path d="M54 99h4" stroke="#cbd5e1" stroke-width="1.2"/>`),
+    over: () => `<rect x="63" y="81" width="74" height="22" rx="11" fill="#0f172a"/>` + both(`<circle cx="82" cy="92" r="5" fill="#22d3ee"/><circle cx="82" cy="92" r="8" fill="#22d3ee" opacity="0.25"/>`),
+    top: () => `<path d="M100 44V22" stroke="#64748b" stroke-width="3.5"/><circle cx="100" cy="18" r="5.5" fill="#ef4444"/>`,
+  },
+};
+
+const santaBeard = `<path d="M55 98C57 146 80 160 100 160C120 160 143 146 145 98C141 117 131 129 120 132C111 128 89 128 80 132C69 129 59 117 55 98Z" fill="#f8fafc" stroke="#e2e8f0"/><path d="M84 119Q92 110 100 115Q108 110 116 119Q108 123 100 119Q92 123 84 119Z" fill="#ffffff" stroke="#e2e8f0"/>`;
+const topHat = (body, band, extra = '') => `<rect x="66" y="10" width="68" height="46" rx="3" fill="${body}"/><rect x="48" y="52" width="104" height="11" rx="5.5" fill="${body}"/><rect x="66" y="42" width="68" height="9" fill="${band}"/>${extra}`;
+const belt = (w, hw) => `<rect x="${100 - hw - 3}" y="${WAIST_Y - 9}" width="${2 * hw + 6}" height="8" fill="${NIGHT}"/><rect x="95" y="${WAIST_Y - 10}" width="10" height="10" rx="1.5" fill="none" stroke="#facc15" stroke-width="2"/>`;
+const flakes = (pts) => pts.map(([x, y]) => `<path d="M${x - 4} ${y}H${x + 4}M${x} ${y - 4}V${y + 4}M${x - 3} ${y - 3}L${x + 3} ${y + 3}M${x - 3} ${y + 3}L${x + 3} ${y - 3}" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>`).join('');
+
+const COSTUMES = {
+  santa: {
+    cfg: () => ({ outfit: 'longsleeve', outfitColor: '#dc2626', accentColor: '#f8fafc', pattern: 'plain', bottoms: 'chinos', bottomColor: '#dc2626', shoes: 'boots', shoeColor: NIGHT }),
+    top: () => `<path d="M52 64C58 22 112 6 150 38L174 78L148 62C140 56 120 50 100 50C80 50 60 56 52 64Z" fill="#dc2626"/><rect x="47" y="56" width="106" height="15" rx="7.5" fill="#ffffff"/><circle cx="174" cy="80" r="9" fill="#ffffff"/>`,
+    paint: () => santaBeard, // under the mouth so expressions still show
+    bustBody: () => `<path d="M94 160H106V200H94Z" fill="#ffffff"/>`,
+    fullBody: (c, w, hw) => `<path d="M95 112H105V${WAIST_Y}H95Z" fill="#ffffff"/>` + belt(w, hw),
+  },
+  elf: {
+    cfg: () => ({ outfit: 'tshirt', outfitColor: '#16a34a', accentColor: '#dc2626', pattern: 'plain', bottoms: 'chinos', bottomColor: '#dc2626', shoes: 'dress', shoeColor: '#16a34a' }),
+    ears: (c) => both(`<path d="M52 104L32 74L60 94Z" fill="${c.skin}" stroke="${shade(c.skin, -0.15)}" stroke-width="1.5"/>`),
+    top: () => `<path d="M53 64Q66 30 100 28Q132 26 170 8Q142 40 147 64Z" fill="#16a34a"/><rect x="49" y="57" width="102" height="12" rx="6" fill="#dc2626"/><circle cx="170" cy="9" r="6.5" fill="#facc15" stroke="#a16207"/>`,
+    bustBody: () => `<path d="M60 156l8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10" stroke="#dc2626" stroke-width="4" fill="none" stroke-linejoin="round"/>`,
+    fullBody: (c, w, hw) => belt(w, hw),
+  },
+  reindeer: {
+    cfg: () => ({ outfitColor: '#92400e', accentColor: '#fde68a', pattern: 'plain' }),
+    top: () => `<path d="M58 66Q100 40 142 66" stroke="#78350f" stroke-width="4" fill="none"/>` + both(`<path d="M68 52C62 34 58 22 46 12M62 34L46 32M65 42L54 46M52 16L44 2" stroke="#92400e" stroke-width="5" fill="none" stroke-linecap="round"/>`),
+    over: () => `<circle cx="100" cy="109" r="7" fill="#ef4444"/><circle cx="98" cy="106.5" r="2" fill="#ffffff" opacity="0.8"/>`,
+  },
+  holidaySweater: {
+    cfg: () => ({ outfit: 'sweater', outfitColor: '#b91c1c', accentColor: '#f8fafc', pattern: 'plain' }),
+    bustBody: () => `<path d="M40 176l8-7 8 7 8-7 8 7 8-7 8 7 8-7 8 7 8-7 8 7 8-7 8 7 8-7 8 7" stroke="#ffffff" stroke-width="2.5" fill="none"/><path d="M100 178l-8 14h16Z" fill="#16a34a"/>` + flakes([[60, 190], [140, 190], [76, 164], [124, 164]]),
+    fullBody: () => `<path d="M${76} 134l6-6 6 6 6-6 6 6 6-6 6 6 6-6 6 6" stroke="#ffffff" stroke-width="2.2" fill="none"/><path d="M100 144l-9 16h18Z" fill="#16a34a"/>` + flakes([[84, 170], [116, 170], [86, 118], [114, 118]]),
+  },
+  witch: {
+    cfg: () => ({ outfit: 'dress', outfitColor: '#4c1d95', accentColor: '#22c55e', pattern: 'plain', shoes: 'boots', shoeColor: NIGHT }),
+    top: () => `<path d="M58 66L94 4Q102 -2 108 8L142 66Z" fill="#1f2937"/><path d="M62 58H138L142 66H58Z" fill="#7c3aed"/><path d="M20 68Q100 52 180 68Q100 82 20 68Z" fill="#111827"/><rect x="94" y="56" width="12" height="10" rx="1" fill="none" stroke="#facc15" stroke-width="2"/>`,
+  },
+  pumpkin: {
+    cfg: () => ({ outfit: 'longsleeve', outfitColor: '#f97316', accentColor: '#15803d', pattern: 'plain', bottomColor: NIGHT }),
+    top: () => `<path d="M100 40Q98 28 108 20" stroke="#15803d" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M106 24Q118 16 124 24Q114 30 106 24Z" fill="#22c55e"/>`,
+    bustBody: () => `<path d="M78 170l6-10 6 10ZM110 170l6-10 6 10Z" fill="${NIGHT}"/><path d="M74 182l8 6 6-6 6 6 6-6 6 6 6-6 6 6 8-6-6 12H80Z" fill="${NIGHT}"/>`,
+    fullBody: () => `<path d="M86 136l5-9 5 9ZM104 136l5-9 5 9Z" fill="${NIGHT}"/><path d="M82 148l6 5 4-5 4 5 4-5 4 5 4-5 6-5-4 12H86Z" fill="${NIGHT}"/>`,
+  },
+  bunny: {
+    cfg: () => ({ outfitColor: '#f9a8d4', accentColor: '#f8fafc', pattern: 'plain' }),
+    top: () => both(`<path d="M76 52C64 16 70 4 79 4C90 6 90 28 88 52Z" fill="#f8fafc" stroke="#e5e7eb" stroke-width="1.5"/><path d="M79 46C72 18 75 10 80 10C85 12 85 28 84 46Z" fill="#f9a8d4"/>`),
+    over: () => `<path d="M96 108Q100 104 104 108Q100 113 96 108Z" fill="#f472b6"/>` + both(`<path d="M90 112L72 108M90 115L72 117" stroke="#64748b" stroke-width="1.2" stroke-linecap="round"/>`),
+  },
+  leprechaun: {
+    cfg: () => ({ outfit: 'blazer', outfitColor: '#15803d', accentColor: '#f8fafc', pattern: 'plain' }),
+    top: () => topHat('#15803d', NIGHT, `<rect x="91" y="40" width="18" height="13" rx="2" fill="none" stroke="#facc15" stroke-width="3"/><g transform="translate(140 24)">${[0, 120, 240].map((a) => `<circle cx="0" cy="-5" r="5" fill="#22c55e" transform="rotate(${a})"/>`).join('')}</g>`),
+  },
+  cupid: {
+    cfg: () => ({ outfitColor: '#f472b6', accentColor: '#f8fafc', pattern: 'dots' }),
+    top: () => `<path d="M58 66Q100 22 142 66" stroke="#ec4899" stroke-width="3.5" fill="none"/>` + both(`<path d="M76 40L70 18" stroke="#ec4899" stroke-width="2.5"/><path transform="translate(70 14) scale(0.65)" d="${HEART_D}" fill="#e11d48"/>`),
+    bustBack: () => both(`<path d="M44 172C14 146 2 170 8 196H44Z" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/>`),
+    fullBack: () => both(`<path d="M76 118C46 92 18 108 22 142C34 132 50 134 76 146Z" fill="#ffffff" stroke="#e5e7eb" stroke-width="1.5"/><path d="M74 126C54 112 38 116 34 128" stroke="#e5e7eb" stroke-width="1.5" fill="none"/>`),
+  },
+  fourthOfJuly: {
+    cfg: () => ({ outfit: 'tshirt', outfitColor: '#dc2626', accentColor: '#f8fafc', pattern: 'stripes', bottoms: 'shorts', bottomColor: '#1e3a8a' }),
+    top: () => topHat('#f8fafc', '#1d4ed8', `${[74, 90, 106, 122].map((x) => `<rect x="${x}" y="10" width="6" height="32" fill="#dc2626"/>`).join('')}${[78, 92, 106, 120].map((x) => `<text x="${x}" y="50" ${font} font-size="8" fill="#ffffff">★</text>`).join('')}`),
+  },
+  pilgrim: {
+    cfg: () => ({ outfit: 'collar', outfitColor: '#1f2937', accentColor: '#f8fafc', pattern: 'plain' }),
+    top: () => `<path d="M64 60L70 14H130L136 60Z" fill="#1f2937"/><rect x="46" y="55" width="108" height="10" rx="5" fill="#1f2937"/><rect x="68" y="42" width="64" height="9" fill="#78350f"/><rect x="92" y="40" width="16" height="13" rx="1.5" fill="none" stroke="#facc15" stroke-width="3"/>`,
+  },
+  newYear: {
+    cfg: () => ({ outfit: 'blazer', outfitColor: NIGHT, accentColor: '#f8fafc', pattern: 'plain' }),
+    top: () => topHat('#eab308', NIGHT, `<path d="M76 18l3 6 6 1-5 4 1 6-5-3-5 3 1-6-5-4 6-1Z" fill="#fef9c3"/><path d="M118 30l2 4 4 .5-3 3 1 4-4-2-4 2 1-4-3-3 4-.5Z" fill="#fef9c3"/>`),
+    bustBody: () => `<path d="M100 166l-6 6 6 6 6-6Z" fill="#eab308"/>`,
+  },
+};
+
+function lookFor(cfg, opts) {
+  const filter = OPTIONS.filter.includes(opts.filter) ? opts.filter : cfg.filter;
+  const costume = OPTIONS.costume.includes(opts.costume) ? opts.costume : cfg.costume;
+  const F = FILTERS[filter] || {}, C = COSTUMES[costume] || {};
+  let c = { ...cfg };
+  if (F.cfg) c = { ...c, ...F.cfg(c) };
+  if (C.cfg) c = { ...c, ...C.cfg(c) };
+  // Skin-affecting filters keep their colouring even when a costume changes the clothes.
+  if (F.cfg && C.cfg) c = { ...c, ...Object.fromEntries(Object.entries(F.cfg(cfg)).filter(([k]) => ['skin', 'eyeColor', 'hairStyle', 'facialHair', 'glasses'].includes(k))) };
+  if (C.top) c.headwear = 'none';
+  const layer = (name, ...args) => (F[name] ? F[name](c, ...args) : '') + (C[name] ? C[name](c, ...args) : '');
+  return { cfg: c, layer, filter, costume };
+}
+
+/** All the face/head layers, in the 200x200 head frame. */
+function headLayers(cfg, expr, look) {
+  const skinShadow = shade(cfg.skin, -0.12);
+  const fh = facialHair(cfg.facialHair, cfg.hairColor);
+  const blush = ['happy', 'laugh', 'love', 'wink', 'kiss', 'proud', 'starstruck', 'silly'].includes(expr) && look.filter === 'none';
+  return {
+    back: look.layer('back') + hairBack(cfg.hairStyle, cfg.hairColor),
+    front: [
+      `<path d="M86 124H114V152Q100 160 86 152Z" fill="${skinShadow}"/>`,
+      both(`<ellipse cx="56" cy="99" rx="8" ry="12" fill="${cfg.skin}"/><path d="M55 93Q50 99 55 106" stroke="${skinShadow}" stroke-width="2" fill="none"/>`),
+      look.layer('ears'),
+      faceShape(cfg.faceShape, cfg.skin),
+      cfg.freckles === 'yes' ? both([[72, 106], [77, 109], [70, 111], [76, 104]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="${shade(cfg.skin, -0.35)}"/>`).join('')) : '',
+      blush ? both(`<ellipse cx="72" cy="110" rx="7" ry="4" fill="#f472b6" opacity="0.3"/>`) : '',
+      look.layer('paint'),
+      fh.under,
+      eyes(cfg, expr),
+      brows(cfg.brows, shade(cfg.hairColor, -0.1), expr),
+      nose(cfg.nose, cfg.skin),
+      mouth(expr),
+      fh.over,
+      look.layer('over'),
+      expressionExtras(expr),
+      hairFront(cfg.hairStyle, cfg.hairColor),
+      earrings(cfg.earrings),
+      glasses(cfg.glasses),
+      headwear(cfg.headwear, cfg.outfitColor),
+      look.layer('top'),
+    ].join(''),
+  };
+}
+
+const HELD = ['coffee', 'laptop', 'ooo'];
+function defaultPose(propName) {
+  return { coffee: 'hold', laptop: 'hold', ooo: 'wave', wave: 'wave', thumbsup: 'thumbsup' }[propName] || 'stand';
+}
+
+function renderFull(cfg, expr, propName, poseOpt, head, withBg, look) {
+  const pose = POSES.includes(poseOpt) ? poseOpt : defaultPose(propName);
+  const [w, hw] = BODY_W[cfg.bodyShape] || BODY_W.average;
+  const a = arms(cfg, pose, w);
+  let ambient = '';
+  if (propName === 'fire') ambient = `<g transform="translate(0 136)">${prop('fire', cfg.skin)}</g>`;
+  else if (!HELD.includes(propName) && propName !== 'wave' && propName !== 'thumbsup') ambient = `<g transform="${HEAD_TF}">${prop(propName, cfg.skin)}</g>`;
+  return [
+    withBg ? `<rect width="200" height="340" rx="24" fill="${cfg.background}"/>` : '',
+    `<ellipse cx="100" cy="330" rx="50" ry="5" fill="#000000" opacity="0.12"/>`,
+    `<g transform="${HEAD_TF}">${head.back}</g>`,
+    look.layer('fullBack'),
+    fullBottoms(cfg, hw),
+    look.layer('fullLegs', hw),
+    fullShoes(cfg, hw),
+    fullTop(cfg, w, hw),
+    look.layer('fullBody', w, hw),
+    a.arms,
+    `<g transform="${HEAD_TF}">${head.front}</g>`,
+    HELD.includes(propName) ? heldProp(propName, a) : '',
+    a.hands,
+    ambient,
+  ].join('');
+}
+
 /**
  * Render an avatar (or sticker) to an SVG string.
  * @param {object} rawCfg avatar config (sanitised here, so untrusted input is fine)
- * @param {{expression?:string, prop?:string, caption?:string, size?:number, transparent?:boolean}} opts
+ * @param {{body?:'bust'|'full', pose?:string, filter?:string, costume?:string, expression?:string, prop?:string, caption?:string, size?:number, transparent?:boolean}} opts
  */
 export function renderAvatar(rawCfg, opts = {}) {
-  const cfg = sanitizeAvatar(rawCfg);
+  const look = lookFor(sanitizeAvatar(rawCfg), opts);
+  const cfg = look.cfg;
   const expr = EXPRESSIONS.includes(opts.expression) ? opts.expression : 'happy';
   const propName = PROPS.includes(opts.prop) ? opts.prop : 'none';
+  const full = opts.body === 'full';
   const caption = typeof opts.caption === 'string' ? opts.caption.trim().slice(0, 40) : '';
-  const height = caption ? 236 : 200;
+  const baseH = full ? 340 : 200;
+  const height = caption ? baseH + 36 : baseH;
   const size = Number.isFinite(opts.size) ? opts.size : null;
-  const skinShadow = shade(cfg.skin, -0.12);
-  const fh = facialHair(cfg.facialHair, cfg.hairColor);
-  const blush = ['happy', 'laugh', 'love', 'wink'].includes(expr);
+  const withBg = cfg.background !== 'none' && !opts.transparent;
+  const head = headLayers(cfg, expr, look);
 
-  const bg = cfg.background !== 'none' && !opts.transparent
-    ? `<rect width="200" height="200" rx="${caption ? 0 : 100}" fill="${cfg.background}"/>` : '';
-
-  const parts = [
-    bg,
-    hairBack(cfg.hairStyle, cfg.hairColor),
-    outfit(cfg.outfit, cfg.outfitColor, cfg.skin),
-    `<path d="M86 124H114V152Q100 160 86 152Z" fill="${skinShadow}"/>`,
-    both(`<ellipse cx="56" cy="99" rx="8" ry="12" fill="${cfg.skin}"/><path d="M55 93Q50 99 55 106" stroke="${skinShadow}" stroke-width="2" fill="none"/>`),
-    faceShape(cfg.faceShape, cfg.skin),
-    cfg.freckles === 'yes' ? both([[72, 106], [77, 109], [70, 111], [76, 104]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="${shade(cfg.skin, -0.35)}"/>`).join('')) : '',
-    blush ? both(`<ellipse cx="72" cy="110" rx="7" ry="4" fill="#f472b6" opacity="0.3"/>`) : '',
-    fh.under,
-    eyes(cfg, expr),
-    brows(cfg.brows, shade(cfg.hairColor, -0.1), expr),
-    nose(cfg.nose, cfg.skin),
-    mouth(expr),
-    fh.over,
-    hairFront(cfg.hairStyle, cfg.hairColor),
-    earrings(cfg.earrings),
-    glasses(cfg.glasses),
-    headwear(cfg.headwear, cfg.outfitColor),
-    prop(propName, cfg.skin),
-  ];
-
-  if (caption) {
-    parts.push(`<text x="100" y="224" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="${caption.length > 16 ? 17 : 22}" fill="#ffffff" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" letter-spacing="0.5">${escapeXml(caption)}</text>`);
+  let body;
+  if (full) {
+    body = renderFull(cfg, expr, propName, opts.pose, head, withBg, look);
+  } else {
+    const bg = withBg ? `<rect width="200" height="200" rx="${caption ? 0 : 100}" fill="${cfg.background}"/>` : '';
+    body = bg + head.back + look.layer('bustBack') + outfit(cfg) + look.layer('bustBody') + head.front + prop(propName, cfg.skin);
+    // Clip the plain head-and-shoulders portrait to its circle.
+    if (!caption && propName === 'none' && bg) {
+      body = `<clipPath id="lk${++clipSeq}"><circle cx="100" cy="100" r="100"/></clipPath><g clip-path="url(#lk${clipSeq})">${body}</g>`;
+    }
   }
-
+  if (caption) {
+    body += `<text x="100" y="${baseH + 24}" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="${caption.length > 16 ? 17 : 22}" fill="#ffffff" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" letter-spacing="0.5">${escapeXml(caption)}</text>`;
+  }
   const dims = size ? ` width="${size}" height="${Math.round((size * height) / 200)}"` : '';
-  // Clip the head-and-shoulders portrait to the circle only when it is a plain avatar.
-  const body = parts.join('');
-  const clipped = !caption && propName === 'none' && bg
-    ? `<clipPath id="lk${++clipSeq}"><circle cx="100" cy="100" r="100"/></clipPath><g clip-path="url(#lk${clipSeq})">${body}</g>`
-    : body;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 ${height}"${dims}>${clipped}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 ${height}"${dims}>${body}</svg>`;
 }
