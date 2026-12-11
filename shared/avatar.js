@@ -14,19 +14,23 @@ export const SHOE_COLORS = ['#f8fafc', '#0f172a', '#7c2d12', '#dc2626', '#2563eb
 
 export const OPTIONS = {
   faceShape: ['oval', 'round', 'square', 'heart'],
-  hairStyle: ['short', 'buzz', 'long', 'bob', 'curly', 'afro', 'bun', 'ponytail', 'mohawk', 'swoop', 'bald'],
+  hairStyle: ['short', 'buzz', 'long', 'bob', 'curly', 'afro', 'bun', 'ponytail', 'braids', 'locs', 'waves', 'mohawk', 'swoop', 'bald'],
   eyes: ['round', 'almond', 'wide', 'sleepy'],
   brows: ['straight', 'arched', 'thick', 'thin'],
   nose: ['button', 'pointed', 'wide', 'small'],
   facialHair: ['none', 'stubble', 'mustache', 'goatee', 'beard'],
   glasses: ['none', 'round', 'square', 'sunglasses'],
-  headwear: ['none', 'beanie', 'cap', 'headphones'],
+  headwear: ['none', 'beanie', 'cap', 'headphones', 'hijab', 'turban'],
   earrings: ['none', 'studs', 'hoops'],
+  piercing: ['none', 'noseStud', 'noseRing', 'septum', 'brow'],
+  hearingAid: ['none', 'behindEar', 'cochlear'],
+  mask: ['none', 'surgical', 'cloth'],
+  mobilityAid: ['none', 'cane', 'wheelchair'],
   outfit: ['tshirt', 'longsleeve', 'hoodie', 'collar', 'sweater', 'blazer', 'tank', 'dress', 'jersey'],
   pattern: ['plain', 'stripes', 'dots', 'plaid'],
   bottoms: ['jeans', 'chinos', 'joggers', 'shorts', 'skirt'],
   shoes: ['sneakers', 'boots', 'dress', 'sandals'],
-  bodyShape: ['slim', 'average', 'broad'],
+  bodyShape: ['petite', 'slim', 'average', 'curvy', 'broad', 'plus'],
   freckles: ['no', 'yes'],
   filter: ['none', 'zombie', 'skeleton', 'monster', 'vampire', 'alien', 'robot'],
   costume: ['none', 'santa', 'elf', 'reindeer', 'holidaySweater', 'witch', 'pumpkin', 'bunny', 'leprechaun', 'cupid', 'fourthOfJuly', 'pilgrim', 'newYear'],
@@ -45,21 +49,26 @@ export const COLOR_FIELDS = {
 
 export const EXPRESSIONS = ['neutral', 'happy', 'laugh', 'wink', 'smug', 'proud', 'love', 'kiss', 'starstruck', 'silly',
   'surprised', 'thinking', 'skeptical', 'nervous', 'sad', 'cry', 'angry', 'sleepy'];
-export const PROPS = ['none', 'coffee', 'thumbsup', 'wave', 'party', 'heart', 'laptop', 'ooo', 'question', 'fire', 'sparkle', 'zzz', 'idea', 'check'];
+export const PROPS = ['none', 'coffee', 'thumbsup', 'wave', 'party', 'heart', 'laptop', 'ooo', 'question', 'fire', 'sparkle', 'zzz', 'idea', 'check',
+  'food', 'phone', 'rocket', 'thermometer', 'house', 'calendar', 'clock', 'logo'];
+export const ANIMATIONS = ['none', 'bounce', 'wiggle', 'pulse', 'shake', 'blink', 'wave', 'confetti'];
+export const CAPTION_STYLES = ['outline', 'banner', 'bubble'];
+export const CAPTION_POSITIONS = ['bottom', 'top'];
+export const CAPTION_SIZES = ['s', 'm', 'l'];
 export const POSES = ['stand', 'wave', 'cheer', 'hips', 'shrug', 'point', 'think', 'thumbsup', 'hold'];
 export const BODIES = ['bust', 'full'];
 
-export const STICKER_GROUPS = ['Everyday', 'Full body', 'Spooky', 'Holidays'];
+export const STICKER_GROUPS = ['Everyday', 'Full body', 'Status', 'Spooky', 'Holidays'];
 export const stickerGroup = (s) => s.group || (s.body === 'full' ? 'Full body' : 'Everyday');
 
 export const STICKERS = [
-  { id: 'hi', expression: 'happy', prop: 'wave', caption: 'Hi!' },
+  { id: 'hi', expression: 'happy', prop: 'wave', caption: 'Hi!', animation: 'wave' },
   { id: 'morning', expression: 'happy', prop: 'coffee', caption: 'Good morning' },
   { id: 'on-it', expression: 'happy', prop: 'thumbsup', caption: 'On it!' },
   { id: 'done', expression: 'wink', prop: 'check', caption: 'Done' },
-  { id: 'lol', expression: 'laugh', prop: 'none', caption: 'LOL' },
-  { id: 'party', expression: 'laugh', prop: 'party', caption: 'Woohoo!' },
-  { id: 'thanks', expression: 'love', prop: 'heart', caption: 'Thank you!' },
+  { id: 'lol', expression: 'laugh', prop: 'none', caption: 'LOL', animation: 'shake' },
+  { id: 'party', expression: 'laugh', prop: 'party', caption: 'Woohoo!', animation: 'confetti' },
+  { id: 'thanks', expression: 'love', prop: 'heart', caption: 'Thank you!', animation: 'pulse' },
   { id: 'amazing', expression: 'starstruck', prop: 'sparkle', caption: 'Amazing!' },
   { id: 'hmm', expression: 'thinking', prop: 'question', caption: 'Hmm...' },
   { id: 'really', expression: 'skeptical', prop: 'none', caption: 'Really?' },
@@ -76,8 +85,8 @@ export const STICKERS = [
   { id: 'sad-day', expression: 'cry', prop: 'none', caption: 'Sad day' },
   { id: 'grr', expression: 'angry', prop: 'none', caption: 'Grr' },
   // Full body
-  { id: 'hello', body: 'full', pose: 'wave', expression: 'happy', prop: 'none', caption: 'Hello!' },
-  { id: 'yay', body: 'full', pose: 'cheer', expression: 'laugh', prop: 'party', caption: 'Yay!' },
+  { id: 'hello', body: 'full', pose: 'wave', expression: 'happy', prop: 'none', caption: 'Hello!', animation: 'wave' },
+  { id: 'yay', body: 'full', pose: 'cheer', expression: 'laugh', prop: 'party', caption: 'Yay!', animation: 'bounce' },
   { id: 'great-job', body: 'full', pose: 'thumbsup', expression: 'proud', prop: 'none', caption: 'Great job!' },
   { id: 'nailed-it', body: 'full', pose: 'hips', expression: 'smug', prop: 'sparkle', caption: 'Nailed it' },
   { id: 'no-idea', body: 'full', pose: 'shrug', expression: 'skeptical', prop: 'none', caption: 'No idea' },
@@ -88,6 +97,17 @@ export const STICKERS = [
   { id: 'brb', body: 'full', pose: 'wave', expression: 'wink', prop: 'ooo', caption: 'BRB' },
   { id: 'on-fire', body: 'full', pose: 'cheer', expression: 'starstruck', prop: 'fire', caption: 'On fire!' },
   { id: 'gotta-go', body: 'full', pose: 'stand', expression: 'cry', prop: 'none', caption: 'Bye...' },
+  // Status (edit the caption in the sticker dialog, e.g. the OOO date)
+  { id: 'in-a-meeting', group: 'Status', expression: 'neutral', prop: 'laptop', caption: 'In a meeting' },
+  { id: 'lunch', group: 'Status', expression: 'happy', prop: 'food', caption: 'Lunch' },
+  { id: 'on-call', group: 'Status', expression: 'neutral', prop: 'phone', caption: 'On call' },
+  { id: 'focus', group: 'Status', expression: 'thinking', prop: 'clock', caption: 'Focus time' },
+  { id: 'running-late', group: 'Status', expression: 'nervous', prop: 'clock', caption: 'Running late' },
+  { id: 'sick', group: 'Status', expression: 'sad', prop: 'thermometer', caption: 'Sick day' },
+  { id: 'wfh', group: 'Status', expression: 'happy', prop: 'house', caption: 'Working from home' },
+  { id: 'deploying', group: 'Status', expression: 'nervous', prop: 'rocket', caption: 'Deploying…', animation: 'shake' },
+  { id: 'shipped', group: 'Status', expression: 'starstruck', prop: 'rocket', caption: 'Shipped!', animation: 'bounce' },
+  { id: 'ooo-until', group: 'Status', expression: 'happy', prop: 'calendar', caption: 'OOO until Monday', template: 'OOO until {date}' },
   // Spooky (filters)
   { id: 'braaains', group: 'Spooky', filter: 'zombie', body: 'full', pose: 'point', expression: 'surprised', caption: 'Braaains' },
   { id: 'dead-tired', group: 'Spooky', filter: 'skeleton', expression: 'sleepy', prop: 'zzz', caption: 'Dead tired' },
@@ -111,12 +131,14 @@ export const STICKERS = [
   { id: 'thankful', group: 'Holidays', costume: 'pilgrim', expression: 'proud', caption: 'Thankful' },
 ];
 
+// Field order matters for avatar codes: add new fields at the end.
 export const DEFAULT_AVATAR = {
   faceShape: 'oval', skin: SKIN_TONES[2],
   hairStyle: 'short', hairColor: HAIR_COLORS[2],
   eyes: 'round', eyeColor: EYE_COLORS[0],
   brows: 'arched', nose: 'button',
   facialHair: 'none', glasses: 'none', headwear: 'none', earrings: 'none',
+  piercing: 'none', hearingAid: 'none', mask: 'none', mobilityAid: 'none',
   outfit: 'tshirt', outfitColor: OUTFIT_COLORS[0], accentColor: ACCENT_COLORS[0], pattern: 'plain',
   bottoms: 'jeans', bottomColor: BOTTOM_COLORS[0], shoes: 'sneakers', shoeColor: SHOE_COLORS[0],
   bodyShape: 'average', background: BG_COLORS[0], freckles: 'no', filter: 'none', costume: 'none',
@@ -149,6 +171,10 @@ export function randomAvatar(rand = Math.random) {
   if (rand() < 0.65) cfg.headwear = 'none';
   if (rand() < 0.6) cfg.facialHair = 'none';
   if (rand() < 0.7) cfg.freckles = 'no';
+  if (rand() < 0.85) cfg.piercing = 'none';
+  if (rand() < 0.9) cfg.hearingAid = 'none';
+  cfg.mask = 'none'; // hides expressions, so only by choice
+  cfg.mobilityAid = 'none';
   if (rand() < 0.65) cfg.pattern = 'plain';
   cfg.filter = 'none';
   cfg.costume = 'none';
@@ -199,6 +225,11 @@ function hairBack(style, c) {
     case 'curly': return curlRing(100, 82, 52, 50, 150, 390, 16, 11, c);
     case 'ponytail': return `<path d="M138 62C176 70 178 128 160 166C152 146 150 116 134 92Z" fill="${c}"/>`;
     case 'bun': return `<circle cx="100" cy="27" r="19" fill="${c}"/>`;
+    case 'braids': return `<path d="M49 92C45 46 71 30 100 30C129 30 155 46 151 92L147 112H53Z" fill="${c}"/>`
+      + both([104, 116, 128, 140, 152, 164].map((y, i) => `<ellipse cx="${50 - (i % 2)}" cy="${y}" rx="8" ry="7.5" fill="${c}" stroke="${shade(c, -0.25)}" stroke-width="1.2"/>`).join('') + `<path d="M46 172L50 182L54 172Z" fill="${shade(c, 0.25)}"/>`);
+    case 'locs': return `<path d="M48 92C44 46 71 30 100 30C129 30 156 46 152 92Z" fill="${c}"/>`
+      + both([[44, 150], [52, 162], [60, 140], [68, 120]].map(([x, len]) => `<rect x="${x - 4.5}" y="64" width="9" height="${len - 64}" rx="4.5" fill="${c}" stroke="${shade(c, -0.25)}" stroke-width="1"/>`).join(''));
+    case 'waves': return `<path d="M46 94C42 44 70 28 100 28C130 28 158 44 154 94C158 110 150 120 156 134C146 142 140 132 132 138H68C60 132 54 142 44 134C50 120 42 110 46 94Z" fill="${c}"/>`;
     default: return '';
   }
 }
@@ -211,6 +242,10 @@ function hairFront(style, c) {
     case 'bob': return `<path d="M52 90C49 44 74 30 100 30C126 30 151 44 148 90L141 74C121 69 79 69 59 74Z" fill="${c}"/>`;
     case 'curly': return `<path d="M54 82C54 50 76 36 100 36C124 36 146 50 146 82C138 66 120 58 100 58C80 58 62 66 54 82Z" fill="${c}"/>` + curlRing(100, 60, 42, 18, 180, 360, 9, 9, c);
     case 'afro': return `<path d="M54 80C56 54 76 42 100 42C124 42 144 54 146 80C136 66 120 60 100 60C80 60 64 66 54 80Z" fill="${c}"/>`;
+    case 'braids': return `<path d="M52 90C48 46 74 32 100 32C126 32 152 46 148 90C144 70 128 58 100 54C72 58 56 70 52 90Z" fill="${c}"/><path d="M100 33V54" stroke="${shade(c, -0.3)}" stroke-width="2"/>`;
+    case 'locs': return `<path d="M52 90C48 46 74 32 100 32C126 32 152 46 148 90C140 68 122 58 100 58C78 58 60 68 52 90Z" fill="${c}"/>`
+      + [64, 78, 92, 108, 122, 136].map((x) => `<rect x="${x - 4}" y="${44 + Math.abs(100 - x) / 6}" width="8" height="${22 - Math.abs(100 - x) / 5}" rx="4" fill="${c}" stroke="${shade(c, -0.25)}" stroke-width="1"/>`).join('');
+    case 'waves': return `<path d="M52 96C48 48 74 31 100 31C126 31 152 48 148 96C144 80 136 70 124 64C116 72 108 62 100 66C92 62 84 72 76 64C64 70 56 80 52 96Z" fill="${c}"/>`;
     case 'bun':
     case 'ponytail': return `<path d="M52 90C49 47 74 33 100 33C126 33 151 47 148 90C142 70 124 58 100 57C76 58 58 70 52 90Z" fill="${c}"/>`;
     case 'mohawk': return `<path d="M56 82C56 52 76 42 100 42C124 42 144 52 144 82C136 68 120 61 100 61C80 61 64 68 56 82Z" fill="${c}" opacity="0.35"/><path d="M89 64C86 40 92 16 100 10C108 16 114 40 111 64Z" fill="${c}"/>`;
@@ -227,6 +262,7 @@ function eye(shape, color, expr, isRight) {
   const cx = 82, cy = 92;
   const line = (d) => `<path d="${d}" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
   const closedHappy = line('M74 93Q82 85 90 93');
+  if (expr === '_blink') return line('M73 92Q82 96 91 92');
   if (['laugh', 'kiss', 'proud'].includes(expr)) return closedHappy;
   if (expr === 'wink' && isRight) return closedHappy;
   if (expr === 'silly' && isRight) return line('M76 87L88 92L76 97');
@@ -357,9 +393,43 @@ function headwear(style, outfitColor) {
   switch (style) {
     case 'beanie': return `<path d="M51 78C50 36 74 22 100 22C126 22 150 36 149 78Z" fill="${c}"/><rect x="47" y="66" width="106" height="16" rx="8" fill="${shade(c, -0.2)}"/><circle cx="100" cy="20" r="9" fill="${shade(c, 0.3)}"/>`;
     case 'cap': return `<path d="M53 70C53 34 76 26 100 26C124 26 147 34 147 70Z" fill="${c}"/><path d="M53 70C80 64 120 64 147 70L147 74C120 68 80 68 53 74Z" fill="${shade(c, -0.25)}"/><path d="M53 70C40 70 26 74 22 80C40 82 70 78 98 70Z" fill="${shade(c, -0.15)}"/><circle cx="100" cy="27" r="3" fill="${shade(c, -0.3)}"/>`;
+    case 'hijab': {
+      const h = c === '#0f172a' ? '#334155' : c;
+      return `<path fill-rule="evenodd" d="M100 20C142 20 162 52 160 100C159 128 152 148 142 160L166 200H34L58 160C48 148 41 128 40 100C38 52 58 20 100 20ZM100 46C76 46 60 66 60 96C60 128 78 146 100 146C122 146 140 128 140 96C140 66 124 46 100 46Z" fill="${h}"/>`
+        + `<path d="M60 96C60 66 76 46 100 46C124 46 140 66 140 96" stroke="${shade(h, -0.2)}" stroke-width="2.5" fill="none"/><path d="M58 160Q100 178 142 160" stroke="${shade(h, -0.2)}" stroke-width="2" fill="none" opacity="0.6"/>`;
+    }
+    case 'turban': return `<path d="M50 78C44 34 72 14 100 14C128 14 156 34 150 78C134 62 118 58 100 66C82 58 66 62 50 78Z" fill="${c}"/>`
+      + `<path d="M56 62C76 40 120 30 146 58M54 46C80 26 116 24 140 38" stroke="${shade(c, -0.2)}" stroke-width="2.4" fill="none"/><path d="M100 66L92 40L100 20L108 40Z" fill="${shade(c, 0.18)}"/>`;
     case 'headphones': return `<path d="M50 96C46 40 72 22 100 22C128 22 154 40 150 96" stroke="#1f2937" stroke-width="7" fill="none"/>` + both(`<rect x="40" y="84" width="16" height="30" rx="7" fill="#1f2937"/><rect x="44" y="89" width="8" height="20" rx="4" fill="${c}"/>`);
     default: return '';
   }
+}
+
+function piercing(style) {
+  const gold = 'stroke="#d4a017" stroke-width="1.8" fill="none" stroke-linecap="round"';
+  switch (style) {
+    case 'noseStud': return `<circle cx="107.5" cy="108" r="1.9" fill="#facc15" stroke="#a16207" stroke-width="0.7"/>`;
+    case 'noseRing': return `<path d="M106.5 109.5a3.6 3.6 0 1 0 3.8 3.2" ${gold}/>`;
+    case 'septum': return `<path d="M96.5 113.5Q100 120 103.5 113.5" ${gold}/>`;
+    case 'brow': return `<circle cx="125" cy="70" r="1.8" fill="#cbd5e1" stroke="#64748b" stroke-width="0.6"/><circle cx="127" cy="80" r="1.8" fill="#cbd5e1" stroke="#64748b" stroke-width="0.6"/>`;
+    default: return '';
+  }
+}
+
+function hearingAid(style) {
+  const aid = (c) => `<path d="M50 86Q43 92 46 106" stroke="${c}" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M50 86Q57 84 57 96" stroke="#94a3b8" stroke-width="1.4" fill="none"/>`;
+  if (style === 'behindEar') return both(aid('#64748b'));
+  if (style === 'cochlear') return aid('#475569') + `<circle cx="46" cy="72" r="6.5" fill="#475569" stroke="#1f2937" stroke-width="1"/><circle cx="46" cy="72" r="2.2" fill="#94a3b8"/><path d="M47 79Q49 83 49 87" stroke="#475569" stroke-width="1.6" fill="none"/>`;
+  return '';
+}
+
+function faceMask(style, cfg) {
+  if (style === 'none') return '';
+  const fill = style === 'cloth' ? (cfg.accentColor === '#f8fafc' ? cfg.outfitColor : cfg.accentColor) : '#bfdbfe';
+  const line = style === 'cloth' ? shade(fill, -0.25) : '#93c5fd';
+  return both(`<path d="M66 106L55 98M68 128L56 104" stroke="${line}" stroke-width="1.6" fill="none"/>`)
+    + `<path d="M64 104Q100 97 136 104L133 130Q100 150 67 130Z" fill="${fill}" stroke="${line}" stroke-width="1.4"/>`
+    + (style === 'surgical' ? `<path d="M68 112Q100 106 132 112M68 120Q100 115 132 120" stroke="${line}" stroke-width="1.4" fill="none"/>` : '');
 }
 
 function earrings(style) {
@@ -408,7 +478,7 @@ function outfit(cfg) {
 }
 
 // ---------- full body ----------
-const BODY_W = { slim: [27, 19], average: [32, 22], broad: [38, 27] }; // [shoulder half-width, hip half-width]
+const BODY_W = { petite: [24, 17], slim: [27, 19], average: [32, 22], curvy: [30, 30], broad: [38, 27], plus: [41, 35] }; // [shoulder half-width, hip half-width]
 const TOP_Y = 98, SHOULDER_Y = 108, WAIST_Y = 196, ANKLE_Y = 320;
 const HEAD_TF = 'translate(38 6) scale(0.62)'; // places the 200x200 head art on the 200x340 canvas
 // Arm joints as offsets from each shoulder: [elbowX, elbowY, handX, handY]. Left = viewer's left.
@@ -487,7 +557,7 @@ function fullShoes(cfg, hw) {
   return both(s);
 }
 
-function arms(cfg, pose, w) {
+function arms(cfg, pose, w, waveT = null) {
   const skin = cfg.skin, edge = shade(skin, -0.3);
   const sleeve = SLEEVES[cfg.outfit] || 'long';
   const sleeveColor = cfg.outfitColor;
@@ -495,7 +565,8 @@ function arms(cfg, pose, w) {
   const out = { arms: '', hands: '', handR: null, handL: null };
   for (const side of ['l', 'r']) {
     const sx = side === 'l' ? 100 - w + 5 : 100 + w - 5, sy = SHOULDER_Y;
-    const [ex, ey, hx, hy] = P[side];
+    let [ex, ey, hx, hy] = P[side];
+    if (waveT != null && pose === 'wave' && side === 'r') { hx += 11 * Math.sin(waveT * 2 * Math.PI); hy += 3 * Math.cos(waveT * 2 * Math.PI); }
     const E = [sx + ex, sy + ey], H = [sx + hx, sy + hy];
     const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
     const path = (pts) => 'M' + pts.map((p) => p.map((n) => n.toFixed(1)).join(' ')).join('L');
@@ -522,12 +593,15 @@ function heldProp(name, a) {
 }
 
 // ---------- props ----------
-function prop(name, skin) {
+const LOGO_RE = /^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/;
+export const isLogo = (v) => typeof v === 'string' && v.length < 200_000 && LOGO_RE.test(v);
+
+function prop(name, skin, logo, wave = 0) {
   const hand = (x, y) => `<rect x="${x}" y="${y}" width="30" height="26" rx="9" fill="${skin}" stroke="${shade(skin, -0.3)}" stroke-width="1.5"/>`;
   switch (name) {
     case 'coffee': return `<path d="M132 146H168L164 188C164 192 161 194 157 194H143C139 194 136 192 136 188Z" fill="#ffffff" stroke="${INK}" stroke-width="2.4"/><path d="M167 156C178 156 178 174 165 174" stroke="${INK}" stroke-width="2.4" fill="none"/><rect x="134" y="160" width="32" height="12" fill="#b45309"/><path d="M142 140C138 132 146 130 142 122M152 140C148 132 156 130 152 122M162 140C158 132 166 130 162 122" stroke="#94a3b8" stroke-width="2" fill="none" stroke-linecap="round"/>`;
     case 'thumbsup': return `<path d="M140 152V124C140 116 152 116 152 126L151 152Z" fill="${skin}" stroke="${shade(skin, -0.3)}" stroke-width="1.5"/>` + hand(134, 150) + `<path d="M137 159H158M137 167H158" stroke="${shade(skin, -0.3)}" stroke-width="1.3"/>`;
-    case 'wave': return `<g transform="rotate(-15 160 130)"><rect x="146" y="118" width="28" height="30" rx="10" fill="${skin}" stroke="${shade(skin, -0.3)}" stroke-width="1.5"/>${[148, 155, 162, 169].map((x, i) => `<rect x="${x}" y="${98 + (i === 0 || i === 3 ? 6 : 0)}" width="6" height="26" rx="3" fill="${skin}" stroke="${shade(skin, -0.3)}" stroke-width="1.2"/>`).join('')}</g><path d="M180 96Q188 104 184 116M188 90Q198 104 192 122" stroke="#64748b" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    case 'wave': return `<g transform="rotate(${(-15 + wave).toFixed(1)} 160 130)"><rect x="146" y="118" width="28" height="30" rx="10" fill="${skin}" stroke="${shade(skin, -0.3)}" stroke-width="1.5"/>${[148, 155, 162, 169].map((x, i) => `<rect x="${x}" y="${98 + (i === 0 || i === 3 ? 6 : 0)}" width="6" height="26" rx="3" fill="${skin}" stroke="${shade(skin, -0.3)}" stroke-width="1.2"/>`).join('')}</g><path d="M180 96Q188 104 184 116M188 90Q198 104 192 122" stroke="#64748b" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
     case 'party': return `<g transform="rotate(14 112 30)"><path d="M112 -6L92 40H132Z" fill="#a855f7"/><path d="M104 14L120 14M98 28L126 28" stroke="#facc15" stroke-width="4"/><circle cx="112" cy="-6" r="5" fill="#f43f5e"/></g>` + [[24, 40, '#f43f5e'], [170, 30, '#22c55e'], [180, 80, '#3b82f6'], [20, 100, '#facc15'], [36, 150, '#a855f7'], [166, 140, '#f97316']].map(([x, y, c], i) => `<rect x="${x}" y="${y}" width="8" height="4" rx="1" fill="${c}" transform="rotate(${i * 37} ${x} ${y})"/>`).join('');
     case 'heart': return [[160, 60, 1.2], [36, 70, 0.8], [150, 150, 0.9], [176, 112, 0.6]].map(([x, y, s]) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 12C-12 4-15-3-11-8C-7-12-2-10 0-6C2-10 7-12 11-8C15-3 12 4 0 12Z" fill="#f43f5e"/>`).join('');
     case 'laptop': return `<path d="M40 150H160L168 196H32Z" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><circle cx="100" cy="172" r="6" fill="#ffffff" opacity="0.9"/><path d="M24 196H176" stroke="#475569" stroke-width="4" stroke-linecap="round"/>`;
@@ -538,6 +612,14 @@ function prop(name, skin) {
     case 'zzz': return `<g font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" fill="#6366f1" stroke="#ffffff" stroke-width="2" paint-order="stroke"><text x="150" y="60" font-size="18">z</text><text x="162" y="44" font-size="24">z</text><text x="176" y="26" font-size="30">Z</text></g>`;
     case 'idea': return `<g transform="translate(166 40)"><circle r="18" fill="#fde047" stroke="#ca8a04" stroke-width="2"/><rect x="-8" y="16" width="16" height="10" rx="2" fill="#94a3b8"/><path d="M-5 4L0 -6L5 4" stroke="#ca8a04" stroke-width="2" fill="none"/></g><path d="M140 22L132 16M166 4V-4M192 22L200 16M146 48L136 52" stroke="#ca8a04" stroke-width="2.4" stroke-linecap="round"/>`;
     case 'check': return `<circle cx="164" cy="46" r="22" fill="#22c55e" stroke="#ffffff" stroke-width="3"/><path d="M153 46L161 54L176 38" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case 'food': return `<path d="M150 156L176 116M158 158L188 122" stroke="#92400e" stroke-width="3" stroke-linecap="round"/><path d="M128 160H188Q186 192 158 194Q130 192 128 160Z" fill="#f8fafc" stroke="${INK}" stroke-width="2.4"/><path d="M134 160Q140 150 146 160Q152 150 158 160Q164 150 170 160Q176 150 182 160" stroke="#fbbf24" stroke-width="3" fill="none"/><path d="M136 172H180" stroke="#ef4444" stroke-width="3" opacity="0.7"/>`;
+    case 'phone': return `<rect x="146" y="122" width="30" height="52" rx="6" fill="#1f2937"/><rect x="150" y="128" width="22" height="38" rx="2" fill="#60a5fa"/><circle cx="161" cy="169.5" r="2" fill="#94a3b8"/><path d="M182 120Q188 126 182 132M188 114Q198 126 188 138" stroke="#64748b" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    case 'rocket': return `<g transform="translate(164 52) rotate(35)"><path d="M-4 16Q0 36 4 16Z" fill="#f97316"/><path d="M-2.5 16Q0 26 2.5 16Z" fill="#fde047"/><path d="M-6 8L-14 20L-6 16ZM6 8L14 20L6 16Z" fill="#ef4444"/><path d="M0 -28C9 -18 10 4 6 16H-6C-10 4 -9 -18 0 -28Z" fill="#e2e8f0" stroke="${INK}" stroke-width="1.6"/><circle cy="-6" r="4.5" fill="#60a5fa" stroke="${INK}" stroke-width="1.4"/></g><circle cx="138" cy="96" r="3" fill="#cbd5e1"/><circle cx="130" cy="108" r="2" fill="#cbd5e1"/>`;
+    case 'thermometer': return `<g transform="translate(110 125) rotate(-25)"><rect x="2" y="-3" width="34" height="6" rx="3" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/><rect x="2" y="-1.2" width="20" height="2.4" fill="#ef4444"/><circle r="4.5" fill="#ef4444"/></g>`;
+    case 'house': return `<g transform="translate(158 162)"><path d="M-28 2L0 -24L28 2Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5" stroke-linejoin="round"/><rect x="-21" y="0" width="42" height="32" fill="#fde68a" stroke="#92400e" stroke-width="1.6"/><rect x="-6" y="13" width="12" height="19" fill="#92400e"/><rect x="9" y="5" width="8" height="8" fill="#93c5fd" stroke="#92400e"/></g>`;
+    case 'calendar': return `<g transform="translate(164 46)"><rect x="-21" y="-18" width="42" height="40" rx="5" fill="#ffffff" stroke="#475569" stroke-width="2"/><path d="M-21 -13a5 5 0 0 1 5-5H16a5 5 0 0 1 5 5V-6H-21Z" fill="#ef4444"/><path d="M-11 -23v9M11 -23v9" stroke="#475569" stroke-width="3" stroke-linecap="round"/><text y="16" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="17" fill="#1e293b">31</text></g>`;
+    case 'clock': return `<g transform="translate(164 46)"><circle r="21" fill="#ffffff" stroke="#475569" stroke-width="2.6"/>${[0, 90, 180, 270].map((a) => `<path d="M0 -17V-14" stroke="#94a3b8" stroke-width="2" transform="rotate(${a})"/>`).join('')}<path d="M0 -12V0L9 6" stroke="#1e293b" stroke-width="3" stroke-linecap="round" fill="none"/></g>`;
+    case 'logo': return isLogo(logo) ? `<image href="${logo}" x="136" y="128" width="56" height="56" preserveAspectRatio="xMidYMid meet"/>` : '';
     default: return '';
   }
 }
@@ -683,30 +765,35 @@ function lookFor(cfg, opts) {
 }
 
 /** All the face/head layers, in the 200x200 head frame. */
-function headLayers(cfg, expr, look) {
+function headLayers(cfg, expr, look, blink = false) {
   const skinShadow = shade(cfg.skin, -0.12);
   const fh = facialHair(cfg.facialHair, cfg.hairColor);
   const blush = ['happy', 'laugh', 'love', 'wink', 'kiss', 'proud', 'starstruck', 'silly'].includes(expr) && look.filter === 'none';
+  const wrapped = cfg.headwear === 'hijab'; // covers hair, ears and earrings
+  const hairStyle = wrapped ? 'covered' : cfg.hairStyle;
   return {
-    back: look.layer('back') + hairBack(cfg.hairStyle, cfg.hairColor),
+    back: look.layer('back') + (wrapped ? '' : hairBack(hairStyle, cfg.hairColor)),
     front: [
       `<path d="M86 124H114V152Q100 160 86 152Z" fill="${skinShadow}"/>`,
-      both(`<ellipse cx="56" cy="99" rx="8" ry="12" fill="${cfg.skin}"/><path d="M55 93Q50 99 55 106" stroke="${skinShadow}" stroke-width="2" fill="none"/>`),
+      wrapped ? '' : both(`<ellipse cx="56" cy="99" rx="8" ry="12" fill="${cfg.skin}"/><path d="M55 93Q50 99 55 106" stroke="${skinShadow}" stroke-width="2" fill="none"/>`),
       look.layer('ears'),
       faceShape(cfg.faceShape, cfg.skin),
       cfg.freckles === 'yes' ? both([[72, 106], [77, 109], [70, 111], [76, 104]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="${shade(cfg.skin, -0.35)}"/>`).join('')) : '',
       blush ? both(`<ellipse cx="72" cy="110" rx="7" ry="4" fill="#f472b6" opacity="0.3"/>`) : '',
       look.layer('paint'),
       fh.under,
-      eyes(cfg, expr),
+      eyes(cfg, blink ? '_blink' : expr),
       brows(cfg.brows, shade(cfg.hairColor, -0.1), expr),
       nose(cfg.nose, cfg.skin),
+      piercing(cfg.piercing),
       mouth(expr),
       fh.over,
+      faceMask(cfg.mask, cfg),
       look.layer('over'),
       expressionExtras(expr),
-      hairFront(cfg.hairStyle, cfg.hairColor),
-      earrings(cfg.earrings),
+      wrapped ? '' : hairFront(hairStyle, cfg.hairColor),
+      wrapped ? '' : earrings(cfg.earrings),
+      wrapped ? '' : hearingAid(cfg.hearingAid),
       glasses(cfg.glasses),
       headwear(cfg.headwear, cfg.outfitColor),
       look.layer('top'),
@@ -719,63 +806,271 @@ function defaultPose(propName) {
   return { coffee: 'hold', laptop: 'hold', ooo: 'wave', wave: 'wave', thumbsup: 'thumbsup' }[propName] || 'stand';
 }
 
-function renderFull(cfg, expr, propName, poseOpt, head, withBg, look) {
+// ---------- mobility aids (full body) ----------
+function wheelchair(part, w, hw) {
+  const frame = '#1f2937', rim = '#94a3b8';
+  const wx = hw + 24;
+  if (part === 'back') {
+    return both(`<path d="M${100 - w - 4} 104V206" stroke="${frame}" stroke-width="4" stroke-linecap="round"/><rect x="${100 - w - 7}" y="98" width="7" height="12" rx="3" fill="#374151"/>`)
+      + `<rect x="${100 - w}" y="116" width="${2 * w}" height="84" rx="6" fill="#374151"/>`
+      + both(`<ellipse cx="${100 - wx}" cy="262" rx="10" ry="58" fill="none" stroke="${frame}" stroke-width="6"/><ellipse cx="${100 - wx}" cy="262" rx="6" ry="50" fill="none" stroke="${rim}" stroke-width="2"/><circle cx="${100 - wx}" cy="262" r="3.5" fill="${rim}"/>`);
+  }
+  return both(`<rect x="${100 - wx - 2}" y="${WAIST_Y - 4}" width="${wx - hw - 4}" height="6" rx="3" fill="${frame}"/><path d="M${100 - hw - 8} ${WAIST_Y + 28}L${100 - hw - 4} 326" stroke="${frame}" stroke-width="3"/><circle cx="${100 - hw - 10}" cy="333" r="4.5" fill="${frame}"/>`)
+    + `<rect x="${100 - hw - 12}" y="${WAIST_Y + 24}" width="${2 * hw + 24}" height="7" rx="3.5" fill="${frame}"/><rect x="${100 - hw - 10}" y="327" width="${2 * hw + 20}" height="5" rx="2" fill="${frame}"/>`;
+}
+
+function cane(a) {
+  const [hx, hy] = a.handL || [60, 190];
+  const low = hy > 160;
+  const x = low ? hx : 52, y = low ? hy : 196;
+  return `<path d="M${(x - 9).toFixed(1)} ${(y + 6).toFixed(1)}Q${(x - 9).toFixed(1)} ${(y - 6).toFixed(1)} ${x.toFixed(1)} ${(y - 4).toFixed(1)}L${(x - 2).toFixed(1)} 330" stroke="#7c4a1e" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="${(x - 5).toFixed(1)}" y="328" width="6" height="4" rx="1" fill="#1f2937"/>`;
+}
+
+function renderFull(cfg, expr, propName, poseOpt, head, look, logo, waveT) {
   const pose = POSES.includes(poseOpt) ? poseOpt : defaultPose(propName);
   const [w, hw] = BODY_W[cfg.bodyShape] || BODY_W.average;
-  const a = arms(cfg, pose, w);
+  const a = arms(cfg, pose, w, waveT);
+  const chair = cfg.mobilityAid === 'wheelchair';
   let ambient = '';
   if (propName === 'fire') ambient = `<g transform="translate(0 136)">${prop('fire', cfg.skin)}</g>`;
-  else if (!HELD.includes(propName) && propName !== 'wave' && propName !== 'thumbsup') ambient = `<g transform="${HEAD_TF}">${prop(propName, cfg.skin)}</g>`;
+  else if (!HELD.includes(propName) && propName !== 'wave' && propName !== 'thumbsup') ambient = `<g transform="${HEAD_TF}">${prop(propName, cfg.skin, logo)}</g>`;
   return [
-    withBg ? `<rect width="200" height="340" rx="24" fill="${cfg.background}"/>` : '',
-    `<ellipse cx="100" cy="330" rx="50" ry="5" fill="#000000" opacity="0.12"/>`,
+    `<ellipse cx="100" cy="330" rx="${chair ? 70 : 50}" ry="5" fill="#000000" opacity="0.12"/>`,
+    chair ? wheelchair('back', w, hw) : '',
     `<g transform="${HEAD_TF}">${head.back}</g>`,
     look.layer('fullBack'),
     fullBottoms(cfg, hw),
     look.layer('fullLegs', hw),
     fullShoes(cfg, hw),
+    chair ? wheelchair('front', w, hw) : '',
     fullTop(cfg, w, hw),
     look.layer('fullBody', w, hw),
     a.arms,
     `<g transform="${HEAD_TF}">${head.front}</g>`,
     HELD.includes(propName) ? heldProp(propName, a) : '',
+    cfg.mobilityAid === 'cane' ? cane(a) : '',
     a.hands,
     ambient,
   ].join('');
 }
 
+// ---------- captions ----------
+const CAPTION_BAND = { s: 30, m: 36, l: 46 };
+const CAPTION_FONT = { s: 15, m: 21, l: 27 };
+const FONT = 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+function contrastInk(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.6 ? '#0f172a' : '#ffffff';
+}
+
+/** Normalise caption options. Returns null when there is no caption. */
+export function captionSpec(opts = {}) {
+  const text = typeof opts.caption === 'string' ? opts.caption.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40) : '';
+  if (!text) return null;
+  const size = CAPTION_SIZES.includes(opts.captionSize) ? opts.captionSize : 'm';
+  return {
+    text, size, band: CAPTION_BAND[size],
+    pos: CAPTION_POSITIONS.includes(opts.captionPos) ? opts.captionPos : 'bottom',
+    style: CAPTION_STYLES.includes(opts.captionStyle) ? opts.captionStyle : 'outline',
+    color: typeof opts.captionColor === 'string' && HEX.test(opts.captionColor) ? opts.captionColor.toLowerCase() : null,
+  };
+}
+
+function captionSvg(cap, W, y0, k = 1) {
+  let fs = Math.round(CAPTION_FONT[cap.size] * k);
+  if (cap.text.length > 16) fs = Math.round(fs * 0.82);
+  const maxW = W - (cap.style === 'bubble' ? 34 : 16);
+  const fit = cap.text.length * fs * 0.6 > maxW ? ` textLength="${maxW}" lengthAdjust="spacingAndGlyphs"` : '';
+  const ty = (y0 + cap.band / 2 + fs * 0.36).toFixed(1);
+  const text = (fill, extra = '') => `<text x="${W / 2}" y="${ty}" text-anchor="middle" font-family="${FONT}" font-weight="900" font-size="${fs}" fill="${fill}"${extra}${fit} letter-spacing="0.5">${escapeXml(cap.text)}</text>`;
+  if (cap.style === 'banner') {
+    const bg = cap.color || '#1e293b';
+    return `<rect x="4" y="${y0 + 2}" width="${W - 8}" height="${cap.band - 4}" rx="8" fill="${bg}"/>` + text(contrastInk(bg));
+  }
+  if (cap.style === 'bubble') {
+    const bg = cap.color || '#ffffff';
+    const tx = W * 0.62, tl = 9 * Math.max(1, cap.band / 36);
+    const top = cap.pos === 'top';
+    const tail = top
+      ? `M${tx - tl} ${y0 + cap.band - 4}L${tx} ${y0 + cap.band + tl}L${tx + tl} ${y0 + cap.band - 4}Z`
+      : `M${tx - tl} ${y0 + 4}L${tx} ${y0 - tl}L${tx + tl} ${y0 + 4}Z`;
+    return `<path d="${tail}" fill="${bg}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`
+      + `<rect x="8" y="${y0 + 3}" width="${W - 16}" height="${cap.band - 6}" rx="${(cap.band - 6) / 2}" fill="${bg}" stroke="${INK}" stroke-width="2"/>`
+      + `<path d="${tail.replace(/Z$/, '')}" fill="${bg}" stroke="none"/>` + text(contrastInk(bg));
+  }
+  return text(cap.color || '#ffffff', ` stroke="#1e293b" stroke-width="${fs > 20 ? 4 : 3.5}" stroke-linejoin="round" paint-order="stroke"`);
+}
+
+// ---------- animation ----------
+const CONFETTI = [[18, 0.05, '#f43f5e'], [44, 0.6, '#22c55e'], [70, 0.32, '#3b82f6'], [96, 0.85, '#facc15'], [122, 0.18, '#a855f7'],
+  [148, 0.5, '#f97316'], [174, 0.72, '#14b8a6'], [30, 0.4, '#facc15'], [84, 0.12, '#ec4899'], [136, 0.94, '#22c55e'], [160, 0.27, '#3b82f6'], [58, 0.78, '#f97316']];
+function confetti(t, H) {
+  return CONFETTI.map(([x, phase, c], i) => {
+    const y = (((t + phase) % 1) * (H + 20) - 10).toFixed(1);
+    const dx = (x + 6 * Math.sin((t + phase) * 2 * Math.PI)).toFixed(1);
+    return `<rect x="${dx}" y="${y}" width="8" height="4" rx="1" fill="${c}" transform="rotate(${Math.round(t * 360 * (i % 2 ? 1 : -1) + i * 40)} ${dx} ${y})"/>`;
+  }).join('');
+}
+function animTransform(anim, t, H) {
+  const s = Math.sin(t * 2 * Math.PI);
+  switch (anim) {
+    case 'bounce': return `translate(0 ${(-14 * Math.abs(Math.sin(t * Math.PI))).toFixed(2)})`;
+    case 'wiggle': return `rotate(${(6 * s).toFixed(2)} 100 ${H})`;
+    case 'pulse': { const k = 1 + 0.06 * s; return `translate(${(100 * (1 - k)).toFixed(2)} ${((H / 2) * (1 - k)).toFixed(2)}) scale(${k.toFixed(4)})`; }
+    case 'shake': return `translate(${(4 * Math.sin(t * 8 * Math.PI)).toFixed(2)} 0)`;
+    default: return '';
+  }
+}
+
 /**
  * Render an avatar (or sticker) to an SVG string.
  * @param {object} rawCfg avatar config (sanitised here, so untrusted input is fine)
- * @param {{body?:'bust'|'full', pose?:string, filter?:string, costume?:string, expression?:string, prop?:string, caption?:string, size?:number, transparent?:boolean}} opts
+ * @param {{body?:'bust'|'full', pose?:string, filter?:string, costume?:string, expression?:string, prop?:string,
+ *   caption?:string, captionPos?:string, captionStyle?:string, captionSize?:string, captionColor?:string,
+ *   animation?:string, t?:number, logo?:string, size?:number, transparent?:boolean}} opts
+ * `animation` only takes effect when `t` (0..1, the frame's position in the loop) is given.
  */
 export function renderAvatar(rawCfg, opts = {}) {
   const look = lookFor(sanitizeAvatar(rawCfg), opts);
   const cfg = look.cfg;
   const expr = EXPRESSIONS.includes(opts.expression) ? opts.expression : 'happy';
-  const propName = PROPS.includes(opts.prop) ? opts.prop : 'none';
   const full = opts.body === 'full';
-  const caption = typeof opts.caption === 'string' ? opts.caption.trim().slice(0, 40) : '';
+  const anim = ANIMATIONS.includes(opts.animation) && Number.isFinite(opts.t) ? opts.animation : 'none';
+  const t = anim === 'none' ? 0 : ((opts.t % 1) + 1) % 1;
+  let propName = PROPS.includes(opts.prop) ? opts.prop : 'none';
+  if (anim === 'wave' && !full && propName === 'none') propName = 'wave';
+  const cap = captionSpec(opts);
   const baseH = full ? 340 : 200;
-  const height = caption ? baseH + 36 : baseH;
+  const height = baseH + (cap ? cap.band : 0);
+  const offY = cap && cap.pos === 'top' ? cap.band : 0;
   const size = Number.isFinite(opts.size) ? opts.size : null;
   const withBg = cfg.background !== 'none' && !opts.transparent;
-  const head = headLayers(cfg, expr, look);
+  const head = headLayers(cfg, expr, look, anim === 'blink' && t >= 0.78 && t < 0.9);
+  const waveT = anim === 'wave' ? t : null;
 
-  let body;
+  let bg, figure;
   if (full) {
-    body = renderFull(cfg, expr, propName, opts.pose, head, withBg, look);
+    bg = withBg ? `<rect width="200" height="340" rx="24" fill="${cfg.background}"/>` : '';
+    figure = renderFull(cfg, expr, propName, opts.pose, head, look, opts.logo, waveT);
   } else {
-    const bg = withBg ? `<rect width="200" height="200" rx="${caption ? 0 : 100}" fill="${cfg.background}"/>` : '';
-    body = bg + head.back + look.layer('bustBack') + outfit(cfg) + look.layer('bustBody') + head.front + prop(propName, cfg.skin);
-    // Clip the plain head-and-shoulders portrait to its circle.
-    if (!caption && propName === 'none' && bg) {
-      body = `<clipPath id="lk${++clipSeq}"><circle cx="100" cy="100" r="100"/></clipPath><g clip-path="url(#lk${clipSeq})">${body}</g>`;
-    }
+    bg = withBg ? `<rect width="200" height="200" rx="${cap ? 0 : 100}" fill="${cfg.background}"/>` : '';
+    const wave = waveT == null ? 0 : 14 * Math.sin(waveT * 2 * Math.PI);
+    figure = head.back + look.layer('bustBack') + outfit(cfg) + look.layer('bustBody') + head.front + prop(propName, cfg.skin, opts.logo, wave);
   }
-  if (caption) {
-    body += `<text x="100" y="${baseH + 24}" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="${caption.length > 16 ? 17 : 22}" fill="#ffffff" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round" paint-order="stroke" letter-spacing="0.5">${escapeXml(caption)}</text>`;
+  const tf = animTransform(anim, t, baseH);
+  if (tf) figure = `<g transform="${tf}">${figure}</g>`;
+  if (anim === 'confetti') figure += confetti(t, baseH);
+  let body = bg + figure;
+  // Clip the plain head-and-shoulders portrait to its circle.
+  if (!full && !cap && propName === 'none' && bg) {
+    body = `<clipPath id="lk${++clipSeq}"><circle cx="100" cy="100" r="100"/></clipPath><g clip-path="url(#lk${clipSeq})">${body}</g>`;
   }
+  if (offY) body = `<g transform="translate(0 ${offY})">${body}</g>`;
+  if (cap) body += captionSvg(cap, 200, cap.pos === 'top' ? 0 : baseH);
   const dims = size ? ` width="${size}" height="${Math.round((size * height) / 200)}"` : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 ${height}"${dims}>${body}</svg>`;
+}
+
+// ---------- scenes: duos and group photos ----------
+function inner(svg) {
+  return svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>'));
+}
+function scene(parts, W, H, opts) {
+  const cap = captionSpec(opts);
+  const k = Math.min(W / 200, 2.5);
+  if (cap) cap.band = Math.round(cap.band * k);
+  const bgColor = typeof opts.background === 'string' && HEX.test(opts.background) ? opts.background : null;
+  const offY = cap && cap.pos === 'top' ? cap.band : 0;
+  let body = (bgColor ? `<rect width="${W}" height="${H}" rx="24" fill="${bgColor}"/>` : '') + parts.join('');
+  if (offY) body = `<g transform="translate(0 ${offY})">${body}</g>`;
+  if (cap) body += captionSvg(cap, W, cap.pos === 'top' ? 0 : H, k);
+  const height = H + (cap ? cap.band : 0);
+  const size = Number.isFinite(opts.size) ? opts.size : null;
+  const dims = size ? ` width="${size}" height="${Math.round((size * height) / W)}"` : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${height}"${dims}>${body}</svg>`;
+}
+const placed = (svg, x, y = 0, mirror = false, scale = 1) =>
+  `<g transform="translate(${mirror ? x + 200 * scale : x} ${y}) scale(${mirror ? -scale : scale} ${scale})">${inner(svg)}</g>`;
+
+export const DUO_PRESETS = [
+  { id: 'high-five', label: 'High five', caption: 'High five!', overlap: 78, a: { pose: 'wave', expression: 'laugh' }, b: { pose: 'wave', expression: 'laugh', mirror: true } },
+  { id: 'thanks', label: 'Thanks', caption: 'Thanks, {b}!', a: { pose: 'thumbsup', expression: 'love', prop: 'heart' }, b: { pose: 'cheer', expression: 'happy' } },
+  { id: 'welcome', label: 'Welcome', caption: 'Welcome aboard, {b}!', a: { pose: 'wave', expression: 'happy' }, b: { pose: 'wave', expression: 'starstruck', mirror: true } },
+  { id: 'congrats', label: 'Congrats', caption: 'Congrats, {b}!', a: { pose: 'point', expression: 'proud' }, b: { pose: 'hips', expression: 'smug', prop: 'sparkle' } },
+  { id: 'teamwork', label: 'Teamwork', caption: 'Teamwork!', a: { pose: 'cheer', expression: 'laugh', prop: 'party' }, b: { pose: 'cheer', expression: 'laugh' } },
+  { id: 'coffee', label: 'Coffee?', caption: 'Coffee?', a: { pose: 'hold', expression: 'happy', prop: 'coffee' }, b: { pose: 'hold', expression: 'wink', prop: 'coffee', mirror: true } },
+];
+
+/** Two avatars in one sticker. `opts` takes caption options, background (hex) and size. */
+export function renderDuo(a, b, presetId, opts = {}) {
+  const p = DUO_PRESETS.find((x) => x.id === presetId) || DUO_PRESETS[0];
+  const ov = p.overlap ?? 40;
+  const one = (cfg, o) => renderAvatar(cfg, { body: 'full', pose: o.pose, expression: o.expression, prop: o.prop || 'none', transparent: true });
+  return scene([placed(one(a, p.a), 0, 0, p.a.mirror), placed(one(b, p.b), 200 - ov, 0, p.b.mirror)], 400 - ov, 340, opts);
+}
+
+const GROUP_POSES = [['wave', 'happy'], ['cheer', 'laugh'], ['thumbsup', 'wink'], ['hips', 'proud'], ['stand', 'starstruck'], ['point', 'happy']];
+/** A team photo: everyone full-body, in staggered rows of up to 6. */
+export function renderGroup(avatars, opts = {}) {
+  const list = avatars.slice(0, 60);
+  const n = Math.max(1, list.length);
+  const rows = Math.ceil(n / 6);
+  const perRow = Math.ceil(n / rows);
+  const step = 118, rowStep = 120;
+  const W = 200 + (perRow - 1) * step + 20;
+  const H = 340 + (rows - 1) * rowStep + 10;
+  const parts = [];
+  for (let r = 0; r < rows; r++) {
+    const members = list.slice(r * perRow, (r + 1) * perRow);
+    const x0 = (W - (200 + (members.length - 1) * step)) / 2;
+    members.forEach((cfg, i) => {
+      const [pose, expression] = GROUP_POSES[(r * perRow + i) % GROUP_POSES.length];
+      parts.push(placed(renderAvatar(cfg, { body: 'full', pose, expression, transparent: true }), x0 + i * step, 5 + r * rowStep));
+    });
+  }
+  return scene(parts, W, H, opts);
+}
+
+/** Normalise untrusted sticker options (saved custom stickers, team stickers, share-link params). */
+export function sanitizeStickerOpts(o) {
+  const src = o && typeof o === 'object' ? o : {};
+  const pick = (v, list, dflt) => (list.includes(v) ? v : dflt);
+  const out = {
+    body: pick(src.body, BODIES, 'bust'),
+    expression: pick(src.expression, EXPRESSIONS, 'happy'),
+    prop: pick(src.prop, PROPS, 'none'),
+    caption: typeof src.caption === 'string' ? src.caption.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40) : '',
+    captionPos: pick(src.captionPos, CAPTION_POSITIONS, 'bottom'),
+    captionStyle: pick(src.captionStyle, CAPTION_STYLES, 'outline'),
+    captionSize: pick(src.captionSize, CAPTION_SIZES, 'm'),
+    animation: pick(src.animation, ANIMATIONS, 'none'),
+  };
+  if (out.body === 'full') out.pose = pick(src.pose, POSES, 'stand');
+  if (OPTIONS.filter.includes(src.filter)) out.filter = src.filter;
+  if (OPTIONS.costume.includes(src.costume)) out.costume = src.costume;
+  if (typeof src.captionColor === 'string' && HEX.test(src.captionColor)) out.captionColor = src.captionColor.toLowerCase();
+  return out;
+}
+
+/** Encode an avatar as a short shareable code, and back. Positional: only ever append fields to DEFAULT_AVATAR. */
+export function avatarToCode(cfg) {
+  const c = sanitizeAvatar(cfg);
+  return 'LK1-' + Object.keys(DEFAULT_AVATAR).map((k) => {
+    if (OPTIONS[k]) return OPTIONS[k].indexOf(c[k]).toString(36);
+    return c[k] === 'none' ? 'n' : c[k].slice(1);
+  }).join('.');
+}
+export function avatarFromCode(code) {
+  const m = /^LK1-([0-9a-z.]+)$/i.exec(String(code || '').trim());
+  if (!m) throw new Error('That is not a Likeness avatar code');
+  const parts = m[1].split('.');
+  const out = {};
+  Object.keys(DEFAULT_AVATAR).forEach((k, i) => {
+    const v = parts[i];
+    if (v == null) return;
+    if (OPTIONS[k]) out[k] = OPTIONS[k][parseInt(v, 36)];
+    else out[k] = v === 'n' ? 'none' : '#' + v;
+  });
+  return sanitizeAvatar(out);
 }
