@@ -14,22 +14,25 @@ export const SHOE_COLORS = ['#f8fafc', '#0f172a', '#7c2d12', '#dc2626', '#2563eb
 
 export const OPTIONS = {
   faceShape: ['oval', 'round', 'square', 'heart'],
-  hairStyle: ['short', 'buzz', 'long', 'bob', 'curly', 'afro', 'bun', 'ponytail', 'braids', 'locs', 'waves', 'mohawk', 'swoop', 'bald'],
+  hairStyle: ['short', 'buzz', 'long', 'bob', 'curly', 'afro', 'bun', 'ponytail', 'braids', 'locs', 'waves', 'mohawk', 'swoop', 'bald',
+    'pixie', 'sidePart', 'undercut', 'manBun', 'pigtails', 'spiky', 'longCurly', 'cornrows', 'flatTop', 'mullet', 'bangs', 'receding'],
   eyes: ['round', 'almond', 'wide', 'sleepy'],
   brows: ['straight', 'arched', 'thick', 'thin'],
   nose: ['button', 'pointed', 'wide', 'small'],
-  facialHair: ['none', 'stubble', 'mustache', 'goatee', 'beard'],
+  facialHair: ['none', 'stubble', 'mustache', 'goatee', 'beard', 'chinstrap', 'soulPatch', 'handlebar', 'vandyke', 'longBeard', 'sideburns', 'horseshoe'],
   glasses: ['none', 'round', 'square', 'sunglasses'],
-  headwear: ['none', 'beanie', 'cap', 'headphones', 'hijab', 'turban'],
+  headwear: ['none', 'beanie', 'cap', 'headphones', 'hijab', 'turban',
+    'backwardsCap', 'bucketHat', 'fedora', 'beret', 'cowboy', 'headband', 'bandana', 'durag', 'sunHat', 'crown', 'kufi', 'kippah'],
   earrings: ['none', 'studs', 'hoops'],
   piercing: ['none', 'noseStud', 'noseRing', 'septum', 'brow'],
   hearingAid: ['none', 'behindEar', 'cochlear'],
   mask: ['none', 'surgical', 'cloth'],
   mobilityAid: ['none', 'cane', 'wheelchair'],
-  outfit: ['tshirt', 'longsleeve', 'hoodie', 'collar', 'sweater', 'blazer', 'tank', 'dress', 'jersey'],
+  outfit: ['tshirt', 'longsleeve', 'hoodie', 'collar', 'sweater', 'blazer', 'tank', 'dress', 'jersey',
+    'polo', 'turtleneck', 'cardigan', 'flannel', 'denimJacket', 'puffer', 'overalls', 'sweaterVest'],
   pattern: ['plain', 'stripes', 'dots', 'plaid'],
-  bottoms: ['jeans', 'chinos', 'joggers', 'shorts', 'skirt'],
-  shoes: ['sneakers', 'boots', 'dress', 'sandals'],
+  bottoms: ['jeans', 'chinos', 'joggers', 'shorts', 'skirt', 'cargo', 'leggings', 'wideLeg', 'maxiSkirt', 'rippedJeans', 'kilt'],
+  shoes: ['sneakers', 'boots', 'dress', 'sandals', 'highTops', 'loafers', 'heels', 'hikingBoots', 'flipFlops', 'slippers'],
   bodyShape: ['petite', 'slim', 'average', 'curvy', 'broad', 'plus'],
   freckles: ['no', 'yes'],
   filter: ['none', 'zombie', 'skeleton', 'monster', 'vampire', 'alien', 'robot'],
@@ -254,6 +257,12 @@ function hairBack(style, c) {
     case 'locs': return `<path d="M48 92C44 46 71 30 100 30C129 30 156 46 152 92Z" fill="${c}"/>`
       + both([[44, 150], [52, 162], [60, 140], [68, 120]].map(([x, len]) => `<rect x="${x - 4.5}" y="64" width="9" height="${len - 64}" rx="4.5" fill="${c}" stroke="${shade(c, -0.25)}" stroke-width="1"/>`).join(''));
     case 'waves': return `<path d="M46 94C42 44 70 28 100 28C130 28 158 44 154 94C158 110 150 120 156 134C146 142 140 132 132 138H68C60 132 54 142 44 134C50 120 42 110 46 94Z" fill="${c}"/>`;
+    case 'manBun': return `<circle cx="100" cy="30" r="14" fill="${c}"/><path d="M89 40Q100 46 111 40" stroke="${shade(c, -0.35)}" stroke-width="3" fill="none"/>`;
+    case 'pigtails': return both(`<path d="M54 70C30 78 24 120 34 154C40 132 46 112 60 92Z" fill="${c}"/><circle cx="52" cy="74" r="5" fill="${shade(c, 0.35)}"/>`);
+    case 'longCurly': return `<path d="M44 96C40 44 70 26 100 26C130 26 160 44 156 96L162 162C140 176 60 176 38 162Z" fill="${c}"/>`
+      + curlRing(100, 162, 62, 14, 0, 180, 10, 11, c) + both(curlRing(46, 120, 8, 40, 90, 270, 5, 10, c));
+    case 'mullet': return `<path d="M50 90C50 50 74 32 100 32C126 32 150 50 150 90L156 150C142 158 128 152 122 140H78C72 152 58 158 44 150Z" fill="${c}"/>`;
+    case 'bangs': return `<path d="M47 95C43 45 70 29 100 29C130 29 157 45 153 95L156 166C138 176 62 176 44 166Z" fill="${c}"/>`;
     default: return '';
   }
 }
@@ -274,6 +283,19 @@ function hairFront(style, c) {
     case 'ponytail': return `<path d="M52 90C49 47 74 33 100 33C126 33 151 47 148 90C142 70 124 58 100 57C76 58 58 70 52 90Z" fill="${c}"/>`;
     case 'mohawk': return `<path d="M56 82C56 52 76 42 100 42C124 42 144 52 144 82C136 68 120 61 100 61C80 61 64 68 56 82Z" fill="${c}" opacity="0.35"/><path d="M89 64C86 40 92 16 100 10C108 16 114 40 111 64Z" fill="${c}"/>`;
     case 'swoop': return `<path d="M52 94C46 50 70 30 102 30C132 30 154 48 148 88C140 70 128 60 116 56C100 72 74 78 58 80C55 84 53 89 52 94Z" fill="${c}"/><path d="M60 52C80 30 120 26 140 44C120 38 90 42 66 60Z" fill="${shade(c, 0.18)}" opacity="0.6"/>`;
+    case 'pixie': return `<path d="M52 88C48 46 72 30 100 30C130 30 152 48 148 86C142 70 132 60 120 56C112 64 96 72 76 70C70 76 60 80 52 88Z" fill="${c}"/><path d="M80 68Q96 64 112 56M96 40Q112 44 124 54" stroke="${shade(c, -0.3)}" stroke-width="1.6" fill="none" opacity="0.7"/>`;
+    case 'sidePart': return `<path d="M52 92C47 46 72 30 100 30C130 30 153 46 148 92C146 74 140 62 128 56C110 50 84 50 74 56C63 63 55 76 52 92Z" fill="${c}"/><path d="M80 31Q83 44 76 56" stroke="${shade(c, -0.35)}" stroke-width="2" fill="none"/><path d="M84 52Q112 40 140 60" stroke="${shade(c, 0.2)}" stroke-width="2.5" fill="none" opacity="0.6"/>`;
+    case 'undercut': return both(`<path d="M54 90C53 68 57 56 66 50L68 88Z" fill="${c}" opacity="0.4"/>`) + `<path d="M60 72C52 34 78 20 104 20C132 20 152 36 144 68C132 54 112 50 92 56C78 54 66 60 60 72Z" fill="${c}"/><path d="M76 40Q104 26 136 42" stroke="${shade(c, 0.2)}" stroke-width="2.5" fill="none" opacity="0.6"/>`;
+    case 'manBun': return `<path d="M52 90C49 47 74 33 100 33C126 33 151 47 148 90C142 70 124 58 100 57C76 58 58 70 52 90Z" fill="${c}"/><path d="M66 56Q100 40 134 56M72 46Q100 34 128 46" stroke="${shade(c, -0.3)}" stroke-width="1.6" fill="none" opacity="0.6"/>`;
+    case 'pigtails': return `<path d="M52 90C48 46 74 32 100 32C126 32 152 46 148 90C144 70 128 58 100 54C72 58 56 70 52 90Z" fill="${c}"/><path d="M100 33V54" stroke="${shade(c, -0.3)}" stroke-width="2"/>`;
+    case 'spiky': return `<path d="M54 82C54 54 74 42 100 42C126 42 146 54 146 82C136 66 120 60 100 60C80 60 64 66 54 82Z" fill="${c}"/><path d="M56 66L58 36L72 52L76 22L88 46L98 14L106 44L120 20L122 48L138 30L140 58L146 68Z" fill="${c}"/>`;
+    case 'longCurly': return `<path d="M52 96C48 48 74 31 100 31C126 31 152 48 148 96C141 70 122 56 101 51C79 56 59 70 52 96Z" fill="${c}"/>` + curlRing(100, 46, 46, 16, 180, 360, 10, 9, c);
+    case 'cornrows': return `<path d="M54 86C53 50 75 36 100 36C125 36 147 50 146 86C139 68 122 60 100 60C78 60 61 68 54 86Z" fill="${c}"/>`
+      + [64, 78, 92, 108, 122, 136].map((x) => `<path d="M${x} ${62 + Math.abs(100 - x) / 4}Q${100 + (x - 100) * 0.7} 46 ${100 + (x - 100) * 0.45} 37" stroke="${shade(c, -0.4)}" stroke-width="2.6" stroke-dasharray="3 2" fill="none"/>`).join('');
+    case 'flatTop': return `<path d="M56 84C56 62 58 48 62 20H138C142 48 144 62 144 84C136 68 120 62 100 62C80 62 64 68 56 84Z" fill="${c}"/><path d="M62 20H138" stroke="${shade(c, 0.25)}" stroke-width="3" opacity="0.6"/>`;
+    case 'mullet': return `<path d="M52 92C47 48 72 31 100 31C131 31 153 49 148 92C145 75 137 64 125 59C110 66 84 67 70 61C62 68 55 78 52 92Z" fill="${c}"/>`;
+    case 'bangs': return `<path d="M52 98C48 46 74 30 100 30C126 30 152 46 148 98L144 72C120 76 80 76 56 72Z" fill="${c}"/><path d="M76 74V62M92 76V60M108 76V60M124 74V62" stroke="${shade(c, -0.3)}" stroke-width="1.4" opacity="0.6"/>`;
+    case 'receding': return both(`<path d="M52 94C50 70 54 56 64 48C66 62 63 76 58 94Z" fill="${c}"/>`) + `<path d="M64 48C76 38 124 38 136 48C120 44 80 44 64 48Z" fill="${c}" opacity="0.5"/>`;
     default: return `<path d="M70 52Q80 46 92 48" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.35"/>`;
   }
 }
@@ -398,6 +420,13 @@ function facialHair(style, c) {
     case 'mustache': return { under: '', over: mustache };
     case 'goatee': return { under: `<path d="M91 133Q100 129 109 133L107 147Q100 152 93 147Z" fill="${c}"/>`, over: mustache };
     case 'beard': return { under: `<path d="M55 98C57 142 80 154 100 154C120 154 143 142 145 98C141 117 131 129 120 132C111 128 89 128 80 132C69 129 59 117 55 98Z" fill="${c}"/>`, over: mustache };
+    case 'chinstrap': return { under: `<path d="M56 100C58 140 80 152 100 152C120 152 142 140 144 100C140 126 124 144 100 144C76 144 60 126 56 100Z" fill="${c}"/>`, over: '' };
+    case 'soulPatch': return { under: `<path d="M96 134Q100 131 104 134L102 142Q100 144 98 142Z" fill="${c}"/>`, over: '' };
+    case 'handlebar': return { under: '', over: `<path d="M100 116C94 112 84 113 78 118C74 121 72 116 70 111C69 120 76 127 84 122C90 119 96 119 100 118C104 119 110 119 116 122C124 127 131 120 130 111C128 116 126 121 122 118C116 113 106 112 100 116Z" fill="${c}"/>` };
+    case 'vandyke': return { under: `<path d="M90 134Q100 130 110 134L101 156Z" fill="${c}"/>`, over: mustache };
+    case 'longBeard': return { under: `<path d="M55 98C57 150 78 176 100 180C122 176 143 150 145 98C141 117 131 129 120 132C111 128 89 128 80 132C69 129 59 117 55 98Z" fill="${c}"/><path d="M92 146Q96 162 94 172M108 146Q104 162 106 172" stroke="${shade(c, -0.3)}" stroke-width="1.5" fill="none" opacity="0.6"/>`, over: mustache };
+    case 'sideburns': return { under: both(`<path d="M55 84L64 86L63 118L56 112Z" fill="${c}"/>`), over: '' };
+    case 'horseshoe': return { under: '', over: `<path d="M84 119Q92 112 100 116Q108 112 116 119L118 140H112L111 122Q100 118 89 122L88 140H82Z" fill="${c}"/>` };
     default: return { under: '', over: '' };
   }
 }
@@ -425,6 +454,19 @@ function headwear(style, outfitColor) {
     case 'turban': return `<path d="M50 78C44 34 72 14 100 14C128 14 156 34 150 78C134 62 118 58 100 66C82 58 66 62 50 78Z" fill="${c}"/>`
       + `<path d="M56 62C76 40 120 30 146 58M54 46C80 26 116 24 140 38" stroke="${shade(c, -0.2)}" stroke-width="2.4" fill="none"/><path d="M100 66L92 40L100 20L108 40Z" fill="${shade(c, 0.18)}"/>`;
     case 'headphones': return `<path d="M50 96C46 40 72 22 100 22C128 22 154 40 150 96" stroke="#1f2937" stroke-width="7" fill="none"/>` + both(`<rect x="40" y="84" width="16" height="30" rx="7" fill="#1f2937"/><rect x="44" y="89" width="8" height="20" rx="4" fill="${c}"/>`);
+    case 'backwardsCap': return `<path d="M53 72C53 34 76 26 100 26C124 26 147 34 147 72Z" fill="${c}"/><path d="M53 72C80 66 120 66 147 72L147 76C120 70 80 70 53 76Z" fill="${shade(c, -0.25)}"/><path d="M86 72Q86 58 100 58Q114 58 114 72Z" fill="${shade(c, -0.4)}"/><path d="M88 64H112" stroke="${shade(c, 0.3)}" stroke-width="2"/><circle cx="100" cy="27" r="3" fill="${shade(c, -0.3)}"/>`;
+    case 'bucketHat': return `<path d="M58 66C58 34 78 26 100 26C122 26 142 34 142 66Z" fill="${c}"/><path d="M40 78Q100 56 160 78L152 88Q100 68 48 88Z" fill="${shade(c, -0.18)}"/><path d="M62 52Q100 44 138 52" stroke="${shade(c, -0.25)}" stroke-width="1.6" fill="none" stroke-dasharray="3 2"/>`;
+    case 'fedora': return `<path d="M60 64C60 40 66 24 100 24C134 24 140 40 140 64Z" fill="${shade(c, -0.15)}"/><path d="M82 28Q100 40 118 28" stroke="${shade(c, -0.4)}" stroke-width="2" fill="none"/><rect x="60" y="52" width="80" height="10" fill="${shade(c, -0.5)}"/><ellipse cx="100" cy="66" rx="60" ry="8" fill="${shade(c, -0.25)}"/>`;
+    case 'beret': return `<ellipse cx="92" cy="48" rx="52" ry="20" fill="${c}" transform="rotate(-8 92 48)"/><path d="M56 64Q100 54 142 58" stroke="${shade(c, -0.25)}" stroke-width="3" fill="none"/><path d="M98 28L100 20" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
+    case 'cowboy': return `<path d="M64 60C62 34 70 20 84 22Q100 32 116 22C130 20 138 34 136 60Z" fill="#a16207"/><rect x="63" y="50" width="74" height="8" fill="#422006"/><path d="M18 58Q32 74 60 66Q100 58 140 66Q168 74 182 58Q184 78 150 82Q100 74 50 82Q16 78 18 58Z" fill="#854d0e"/>`;
+    case 'headband': return `<path d="M53 66Q100 50 147 66L147 77Q100 61 53 77Z" fill="${c}"/><path d="M53 71Q100 55 147 71" stroke="#ffffff" stroke-width="2" opacity="0.5" fill="none"/>`;
+    case 'bandana': return `<path d="M52 74C50 38 74 24 100 24C126 24 150 38 148 74Q100 60 52 74Z" fill="${c}"/><path d="M146 64L166 56L162 74ZM146 68L166 80L154 84Z" fill="${shade(c, -0.15)}"/>`
+      + [[74, 46], [100, 36], [126, 46], [88, 58], [114, 58]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6" fill="#ffffff" opacity="0.85"/>`).join('');
+    case 'durag': return `<path d="M146 76Q162 112 152 152L142 150Q148 112 136 80Z" fill="${shade(c, -0.2)}"/><path d="M52 80C50 36 74 22 100 22C126 22 150 36 148 80Q100 64 52 80Z" fill="${c}"/><path d="M100 22V68" stroke="${shade(c, -0.25)}" stroke-width="2"/><path d="M70 40Q84 30 98 30" stroke="#ffffff" stroke-width="3" opacity="0.3" fill="none" stroke-linecap="round"/>`;
+    case 'sunHat': return `<path d="M62 64C62 34 80 24 100 24C120 24 138 34 138 64Z" fill="#fde68a"/><rect x="62" y="52" width="76" height="9" fill="${c}"/><path d="M6 74Q100 40 194 74Q180 88 100 78Q20 88 6 74Z" fill="#fcd34d"/>`;
+    case 'crown': return `<path d="M60 56L64 20L82 40L100 10L118 40L136 20L140 56Z" fill="#facc15" stroke="#a16207" stroke-width="2" stroke-linejoin="round"/><circle cx="100" cy="44" r="5" fill="#dc2626"/><circle cx="76" cy="48" r="3.5" fill="#2563eb"/><circle cx="124" cy="48" r="3.5" fill="#2563eb"/>`;
+    case 'kufi': return `<path d="M58 62C58 38 76 28 100 28C124 28 142 38 142 62Q100 54 58 62Z" fill="${c}"/><path d="M62 54Q100 46 138 54M70 42Q100 34 130 42" stroke="${shade(c, 0.35)}" stroke-width="1.8" stroke-dasharray="2 3" fill="none"/>`;
+    case 'kippah': return `<path d="M70 44C74 24 126 24 130 44Q100 36 70 44Z" fill="${c}"/><path d="M73 41Q100 33 127 41" stroke="${shade(c, 0.35)}" stroke-width="1.6" fill="none" stroke-dasharray="3 2"/>`;
     default: return '';
   }
 }
@@ -497,6 +539,14 @@ function outfit(cfg) {
     }
     case 'jersey': return body + `<path d="M86 148L100 170L114 148Z" fill="${skin}"/><path d="M85 147L100 170L115 147" stroke="${accent}" stroke-width="5" fill="none" stroke-linejoin="round"/>`
       + both(`<path d="M44 172L60 158" stroke="${accent}" stroke-width="5"/>`) + `<text x="100" y="196" text-anchor="middle" font-family="LikenessCaption,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="20" fill="${accent}">1</text>`;
+    case 'polo': return body + `<path d="M88 148L100 166L112 148Z" fill="${skin}"/>` + both(`<path d="M84 146L100 164L90 172L76 154Z" fill="${light}"/>`) + `<path d="M100 164V186" stroke="${dark}" stroke-width="1.5"/><circle cx="100" cy="172" r="1.6" fill="${dark}"/><circle cx="100" cy="180" r="1.6" fill="${dark}"/>`;
+    case 'turtleneck': return body + `<path d="M58 166L52 200M142 166L148 200" stroke="${dark}" stroke-width="1.5" opacity="0.5"/>`;
+    case 'cardigan': return body + `<path d="M86 148H114L110 200H90Z" fill="${accent}"/><path d="M88 148Q100 160 112 148Z" fill="${skin}"/>` + both(`<path d="M86 148L90 200" stroke="${dark}" stroke-width="3"/><circle cx="84" cy="176" r="2" fill="${dark}"/><circle cx="85" cy="190" r="2" fill="${dark}"/>`);
+    case 'flannel': return `<path d="${BODY}" fill="${color}"/>` + patternOverlay('plaid', color, accent === color ? shade(color, 0.5) : accent, BODY) + `<path d="M88 148H112L108 200H92Z" fill="${shade(accent, -0.1)}"/><path d="M89 148Q100 158 111 148Z" fill="${skin}"/>` + both(`<path d="M84 146L92 164L86 170L76 154Z" fill="${dark}"/>`);
+    case 'denimJacket': return body + `<path d="M88 148H112L108 200H92Z" fill="${accent}"/><path d="M89 148Q100 158 111 148Z" fill="${skin}"/>` + both(`<path d="M82 146L92 166L84 172L72 154Z" fill="${dark}"/><rect x="62" y="172" width="18" height="14" rx="2" fill="none" stroke="${light}" stroke-width="1.5"/><path d="M90 168V200" stroke="#d4a017" stroke-width="1.3" stroke-dasharray="3 2"/>`);
+    case 'puffer': return body + `<path d="M42 172H158M34 188H166" stroke="${dark}" stroke-width="2" opacity="0.7"/><path d="M80 150Q100 160 120 150L118 140Q100 148 82 140Z" fill="${dark}"/><path d="M100 152V200" stroke="${light}" stroke-width="2"/>`;
+    case 'overalls': return `<path d="${BODY}" fill="${accent}"/><path d="M86 148Q100 164 114 148Z" fill="${skin}"/><path d="M78 170H122V200H78Z" fill="${color}"/>` + patternOverlay(pattern, color, accent, 'M78 170H122V200H78Z') + both(`<path d="M80 172L84 150" stroke="${color}" stroke-width="8" stroke-linecap="round"/><circle cx="82" cy="174" r="2.6" fill="#d4a017"/>`) + `<rect x="92" y="178" width="16" height="12" rx="2" fill="none" stroke="${dark}" stroke-width="1.5"/>`;
+    case 'sweaterVest': return `<path d="${BODY}" fill="${accent}"/>` + both(`<path d="M84 146L100 166L90 172L76 154Z" fill="${shade(accent, -0.08)}" stroke="${shade(accent, -0.25)}" stroke-width="1"/>`) + `<path d="M60 200C62 180 68 166 76 158L100 192L124 158C132 166 138 180 140 200Z" fill="${color}"/>` + patternOverlay(pattern, color, accent, 'M60 200C62 180 68 166 76 158L100 192L124 158C132 166 138 180 140 200Z') + `<path d="M76 158L100 192L124 158" stroke="${dark}" stroke-width="3" fill="none"/>`;
     default: return body + `<path d="M86 148Q100 164 114 148Z" fill="${skin}"/><path d="M85 148Q100 166 115 148" stroke="${dark}" stroke-width="3" fill="none"/>`;
   }
 }
@@ -517,7 +567,8 @@ const POSE_ARMS = {
   thumbsup: { l: [-7, 42, -9, 82], r: [20, 38, 30, 6] },
   hold: { l: [-4, 42, 16, 66], r: [4, 42, -16, 66] },
 };
-const SLEEVES = { tshirt: 'short', jersey: 'short', tank: 'none', dress: 'none' }; // others: long
+const SLEEVES = { tshirt: 'short', jersey: 'short', polo: 'short', overalls: 'short', tank: 'none', dress: 'none' }; // others: long
+const SHIRT_UNDER = new Set(['overalls', 'sweaterVest']); // sleeves come from the shirt underneath
 
 function torsoPath(w, hw, bottom = WAIST_Y) {
   return `M${100 - w} ${TOP_Y + 16}Q${100 - w} ${TOP_Y + 2} ${100 - w + 12} ${TOP_Y}H${100 + w - 12}Q${100 + w} ${TOP_Y + 2} ${100 + w} ${TOP_Y + 16}L${100 + hw + 3} ${bottom}H${100 - hw - 3}Z`;
@@ -546,6 +597,21 @@ function fullTop(cfg, w, hw) {
     }
     case 'jersey': return base() + `<path d="M90 ${y}L100 ${y + 16}L110 ${y}Z" fill="${skin}"/><path d="M89 ${y}L100 ${y + 16}L111 ${y}" stroke="${accent}" stroke-width="3.5" fill="none" stroke-linejoin="round"/>`
       + both(`<path d="M${100 - w + 3} ${y + 14}L${100 - hw - 2} ${WAIST_Y}" stroke="${accent}" stroke-width="4"/>`) + `<text x="100" y="${y + 60}" text-anchor="middle" font-family="LikenessCaption,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="30" fill="${accent}">1</text>`;
+    case 'polo': return base() + `<path d="M92 ${y}L100 ${y + 12}L108 ${y}Z" fill="${skin}"/>` + both(`<path d="M90 ${y - 2}L100 ${y + 12}L93 ${y + 17}L84 ${y + 5}Z" fill="${light}"/>`) + `<path d="M100 ${y + 12}V${y + 30}" stroke="${dark}" stroke-width="1.2"/><circle cx="100" cy="${y + 20}" r="1.4" fill="${dark}"/><circle cx="100" cy="${y + 27}" r="1.4" fill="${dark}"/>`;
+    case 'turtleneck': return base() + `<path d="M${100 - hw - 3} ${WAIST_Y - 5}H${100 + hw + 3}" stroke="${dark}" stroke-width="6"/>`;
+    case 'cardigan': return base() + `<path d="M90 ${y}H110L107 ${WAIST_Y}H93Z" fill="${accent}"/><path d="M91 ${y}Q100 ${y + 11} 109 ${y}Z" fill="${skin}"/>` + both(`<path d="M90 ${y}L93 ${WAIST_Y}" stroke="${dark}" stroke-width="2.5"/>${[30, 50, 70].map((o) => `<circle cx="88" cy="${y + o}" r="1.6" fill="${dark}"/>`).join('')}`);
+    case 'flannel': return `<path d="${T}" fill="${color}"/>` + patternOverlay('plaid', color, accent === color ? shade(color, 0.5) : accent, T) + `<path d="M91 ${y}H109L106 ${WAIST_Y}H94Z" fill="${shade(accent, -0.1)}"/><path d="M92 ${y}Q100 ${y + 10} 108 ${y}Z" fill="${skin}"/>` + both(`<path d="M90 ${y - 2}L96 ${y + 14}L91 ${y + 18}L84 ${y + 5}Z" fill="${dark}"/>`);
+    case 'denimJacket': return base() + `<path d="M91 ${y}H109L106 ${WAIST_Y}H94Z" fill="${accent}"/><path d="M92 ${y}Q100 ${y + 10} 108 ${y}Z" fill="${skin}"/>` + both(`<path d="M89 ${y - 2}L96 ${y + 15}L90 ${y + 19}L82 ${y + 5}Z" fill="${dark}"/><rect x="${100 - w + 10}" y="${y + 24}" width="${w - 18}" height="12" rx="2" fill="none" stroke="${light}" stroke-width="1.3"/><path d="M${100 - hw - 3} ${WAIST_Y - 8}H94" stroke="${dark}" stroke-width="5"/>`);
+    case 'puffer': return base() + [22, 44, 66, 88].map((o) => `<path d="M${100 - w + 2} ${y + o}H${100 + w - 2}" stroke="${dark}" stroke-width="1.8" opacity="0.7"/>`).join('') + `<path d="M86 ${y + 4}Q100 ${y + 12} 114 ${y + 4}L113 ${y - 6}Q100 ${y + 2} 87 ${y - 6}Z" fill="${dark}"/><path d="M100 ${y + 8}V${WAIST_Y}" stroke="${light}" stroke-width="1.8"/>`;
+    case 'overalls': {
+      const B = `M${100 - hw - 1} ${y + 46}H${100 + hw + 1}L${100 + hw + 3} ${WAIST_Y}H${100 - hw - 3}Z`;
+      return `<path d="${T}" fill="${accent}"/><path d="M90 ${y}Q100 ${y + 12} 110 ${y}Z" fill="${skin}"/><path d="${B}" fill="${color}"/>` + patternOverlay(pattern, color, accent, B)
+        + both(`<path d="M${100 - hw + 3} ${y + 48}L${100 - w + 12} ${y + 2}" stroke="${color}" stroke-width="6" stroke-linecap="round"/><circle cx="${100 - hw + 4}" cy="${y + 50}" r="2.3" fill="#d4a017"/>`) + `<rect x="93" y="${y + 56}" width="14" height="12" rx="2" fill="none" stroke="${dark}" stroke-width="1.3"/>`;
+    }
+    case 'sweaterVest': {
+      const V = `M${100 - w + 8} ${y + 2}L100 ${y + 44}L${100 + w - 8} ${y + 2}L${100 + w - 4} ${y + 20}L${100 + hw + 3} ${WAIST_Y}H${100 - hw - 3}L${100 - w + 4} ${y + 20}Z`;
+      return `<path d="${T}" fill="${accent}"/>` + both(`<path d="M90 ${y - 2}L100 ${y + 12}L93 ${y + 17}L84 ${y + 5}Z" fill="${shade(accent, -0.08)}" stroke="${shade(accent, -0.25)}" stroke-width="1"/>`) + `<path d="${V}" fill="${color}"/>` + patternOverlay(pattern, color, accent, V) + `<path d="M${100 - w + 8} ${y + 2}L100 ${y + 44}L${100 + w - 8} ${y + 2}" stroke="${dark}" stroke-width="2.5" fill="none"/>`;
+    }
     default: return base() + `<path d="M90 ${y}Q100 ${y + 12} 110 ${y}Z" fill="${skin}"/><path d="M89 ${y}Q100 ${y + 13} 111 ${y}" stroke="${dark}" stroke-width="2.5" fill="none"/>`;
   }
 }
@@ -562,6 +628,15 @@ function fullBottoms(cfg, hw) {
     case 'skirt': return legs + `<path d="M${L0 - 3} ${WAIST_Y - 8}H${R0 + 3}L${R0 + 18} 258H${L0 - 18}Z" fill="${c}"/><path d="M${L0 - 3} ${WAIST_Y - 6}H${R0 + 3}" stroke="${dark}" stroke-width="4"/>` + both(`<path d="M${100 - hw / 2} ${WAIST_Y + 2}L${100 - hw / 2 - 8} 256" stroke="${dark}" stroke-width="1.5" opacity="0.6"/>`);
     case 'joggers': return `<path d="${pants}" fill="${c}"/>` + both(`<rect x="${L0 - 1}" y="${ANKLE_Y - 12}" width="${hw - 1}" height="12" rx="3" fill="${dark}"/>`) + `<path d="M97 ${WAIST_Y - 6}L95 ${WAIST_Y + 10}M103 ${WAIST_Y - 6}L105 ${WAIST_Y + 10}" stroke="${light}" stroke-width="1.6" stroke-linecap="round"/>`;
     case 'chinos': return `<path d="${pants}" fill="${c}"/>` + both(`<path d="M${100 - hw / 2 - 1} ${WAIST_Y + 6}V${ANKLE_Y - 2}" stroke="${dark}" stroke-width="1.2" opacity="0.7"/>`);
+    case 'cargo': return `<path d="${pants}" fill="${c}"/>` + both(`<rect x="${L0 - 3}" y="${WAIST_Y + 38}" width="11" height="18" rx="2" fill="${dark}"/><path d="M${L0 - 3} ${WAIST_Y + 42}H${L0 + 8}" stroke="${light}" stroke-width="1.2"/>`);
+    case 'leggings': return both(`<rect x="${L0}" y="${WAIST_Y - 8}" width="${hw - 2}" height="${ANKLE_Y - WAIST_Y + 6}" rx="6" fill="${c}"/>`) + `<rect x="${L0 - 2}" y="${WAIST_Y - 8}" width="${2 * hw + 4}" height="14" rx="4" fill="${c}"/><path d="M${L0 - 2} ${WAIST_Y - 2}H${R0 + 2}" stroke="${dark}" stroke-width="2"/>`;
+    case 'wideLeg': return `<path d="M${L0 - 3} ${WAIST_Y - 8}H${R0 + 3}L${R0 + 12} ${ANKLE_Y}H103L100 ${WAIST_Y + 30}L97 ${ANKLE_Y}H${L0 - 12}Z" fill="${c}"/>` + both(`<path d="M${100 - hw / 2 - 1} ${WAIST_Y + 8}L${100 - hw / 2 - 5} ${ANKLE_Y - 2}" stroke="${dark}" stroke-width="1.2" opacity="0.6"/>`);
+    case 'maxiSkirt': return legs + `<path d="M${L0 - 3} ${WAIST_Y - 8}H${R0 + 3}L${R0 + 22} ${ANKLE_Y - 8}H${L0 - 22}Z" fill="${c}"/><path d="M${L0 - 3} ${WAIST_Y - 6}H${R0 + 3}" stroke="${dark}" stroke-width="4"/>` + both(`<path d="M${100 - hw / 2} ${WAIST_Y + 4}L${100 - hw / 2 - 12} ${ANKLE_Y - 10}" stroke="${dark}" stroke-width="1.5" opacity="0.5"/>`);
+    case 'rippedJeans': return `<path d="${pants}" fill="${c}"/>` + both(`<path d="M${L0 + 2} 250H${L0 + 13}L${L0 + 11} 256H${L0 + 3}Z" fill="${skin}"/><path d="M${L0 + 2} 251H${L0 + 13}M${L0 + 3} 254H${L0 + 12}" stroke="#ffffff" stroke-width="1" opacity="0.8"/><path d="M${L0 + 5} 222H${L0 + 12}" stroke="${skin}" stroke-width="2.5"/>`);
+    case 'kilt': {
+      const K = `M${L0 - 3} ${WAIST_Y - 8}H${R0 + 3}L${R0 + 10} 256H${L0 - 10}Z`;
+      return legs + `<path d="${K}" fill="${c}"/>` + patternOverlay('plaid', c, shade(c, 0.5), K) + `<rect x="94" y="${WAIST_Y + 2}" width="12" height="14" rx="3" fill="#78350f"/>` + both(`<rect x="${L0}" y="${ANKLE_Y - 36}" width="${hw - 2}" height="30" rx="3" fill="#f1f5f9"/>`);
+    }
     default: return `<path d="${pants}" fill="${c}"/>` + both(`<path d="M${100 - hw / 2 - 1} ${WAIST_Y + 12}V${ANKLE_Y - 2}" stroke="${light}" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.8"/><path d="M${L0} ${WAIST_Y + 4}Q${L0 + 8} ${WAIST_Y + 8} ${L0 + 12} ${WAIST_Y - 6}" stroke="${light}" stroke-width="1.2" fill="none"/>`);
   }
 }
@@ -576,6 +651,12 @@ function fullShoes(cfg, hw) {
     case 'boots': s = `<path d="M${cx - 10} 300H${cx + 6}V316Q${cx + 16} 318 ${cx + 16} 328H${cx - 10}Z" fill="${c}" ${st}/><rect x="${cx - 10}" y="325" width="26" height="4" rx="1.5" fill="#3f2a1d"/>`; break;
     case 'dress': s = `<path d="M${cx - 8} 317H${cx + 4}Q${cx + 16} 319 ${cx + 17} 327H${cx - 8}Z" fill="${c}" ${st}/><rect x="${cx - 8}" y="325" width="6" height="4" fill="${INK}"/><path d="M${cx + 2} 320L${cx + 9} 322" stroke="#ffffff" stroke-width="1.4" opacity="0.6"/>`; break;
     case 'sandals': s = `<path d="M${cx - 8} 317H${cx + 4}Q${cx + 14} 319 ${cx + 14} 326H${cx - 8}Z" fill="${skin}"/><path d="M${cx - 6} 319L${cx + 8} 324M${cx - 6} 324L${cx + 2} 318" stroke="${c}" stroke-width="2.6"/><rect x="${cx - 9}" y="325" width="25" height="3.5" rx="1.5" fill="#8b5a2b"/>`; break;
+    case 'highTops': s = `<path d="M${cx - 9} 303H${cx + 5}V314Q${cx + 15} 317 ${cx + 16} 327H${cx - 9}Z" fill="${c}" ${st}/><rect x="${cx - 9}" y="324" width="25" height="5" rx="2.5" fill="${sole}" ${st}/><path d="M${cx - 4} 308H${cx + 3}M${cx - 4} 312H${cx + 3}M${cx - 4} 316H${cx + 4}" stroke="${sole}" stroke-width="1.4"/><circle cx="${cx - 5}" cy="320" r="2.6" fill="${sole}"/>`; break;
+    case 'loafers': s = `<path d="M${cx - 8} 318H${cx + 5}Q${cx + 16} 320 ${cx + 17} 327H${cx - 8}Z" fill="${c}" ${st}/><path d="M${cx + 1} 320H${cx + 8}" stroke="${shade(c, -0.35)}" stroke-width="2"/><rect x="${cx - 8}" y="326" width="25" height="2.5" rx="1" fill="${shade(c, -0.45)}"/>`; break;
+    case 'heels': s = `<path d="M${cx - 7} 316L${cx + 4} 321Q${cx + 14} 322 ${cx + 17} 327H${cx - 1}Q${cx - 4} 322 ${cx - 7} 322Z" fill="${c}" ${st}/><path d="M${cx - 7} 320L${cx - 6} 329" stroke="${c === '#f8fafc' ? INK : c}" stroke-width="2.4" stroke-linecap="round"/>`; break;
+    case 'hikingBoots': s = `<path d="M${cx - 10} 298H${cx + 6}V315Q${cx + 16} 317 ${cx + 17} 326H${cx - 10}Z" fill="${c}" ${st}/><rect x="${cx - 11}" y="324" width="29" height="6" rx="2" fill="#292524"/><path d="M${cx - 5} 302L${cx + 3} 306M${cx + 3} 302L${cx - 5} 306M${cx - 5} 308L${cx + 3} 312M${cx + 3} 308L${cx - 5} 312" stroke="#facc15" stroke-width="1.3"/><rect x="${cx - 10}" y="297" width="16" height="4" rx="2" fill="${shade(c, 0.3)}"/>`; break;
+    case 'flipFlops': s = `<path d="M${cx - 8} 318H${cx + 4}Q${cx + 14} 320 ${cx + 14} 326H${cx - 8}Z" fill="${skin}"/><rect x="${cx - 10}" y="325" width="27" height="3.5" rx="1.75" fill="${c}" ${st}/><path d="M${cx - 6} 325L${cx + 2} 319L${cx + 8} 325" stroke="${c === '#f8fafc' ? '#94a3b8' : c}" stroke-width="2.2" fill="none"/>`; break;
+    case 'slippers': s = `<ellipse cx="${cx + 3}" cy="323" rx="14" ry="6.5" fill="${c}" ${st}/>` + [[-6, 318], [0, 316.5], [6, 317], [11, 319]].map(([dx, y]) => `<circle cx="${cx + dx}" cy="${y}" r="3.4" fill="${shade(c, 0.35)}"/>`).join(''); break;
     default: s = `<path d="M${cx - 9} 315H${cx + 5}Q${cx + 15} 317 ${cx + 16} 327H${cx - 9}Z" fill="${c}" ${st}/><rect x="${cx - 9}" y="324" width="25" height="5" rx="2.5" fill="${sole}" ${st}/><path d="M${cx - 2} 317L${cx + 4} 321" stroke="${sole}" stroke-width="1.6"/>`;
   }
   return both(s);
@@ -615,7 +696,7 @@ function hand(H, E, kind, skin, edge) {
 function arms(cfg, pose, w, waveT = null) {
   const skin = cfg.skin, edge = shade(skin, -0.3);
   const sleeve = SLEEVES[cfg.outfit] || 'long';
-  const sleeveColor = cfg.outfitColor;
+  const sleeveColor = SHIRT_UNDER.has(cfg.outfit) ? cfg.accentColor : cfg.outfitColor;
   const P = POSE_ARMS[pose] || POSE_ARMS.stand;
   const out = { arms: '', hands: '', handR: null, handL: null };
   for (const side of ['l', 'r']) {
@@ -905,6 +986,7 @@ function headLayers(cfg, expr, look, blink = false) {
     back: look.layer('back') + (wrapped ? '' : hairBack(hairStyle, cfg.hairColor)),
     front: [
       `<path d="M86 124H114V152Q100 160 86 152Z" fill="${skinShadow}"/>`,
+      cfg.outfit === 'turtleneck' ? `<path d="M83 128H117V154Q100 163 83 154Z" fill="${cfg.outfitColor}"/><path d="M83 134H117M83 140H117M83 146H117" stroke="${shade(cfg.outfitColor, -0.2)}" stroke-width="1.5"/>` : '',
       wrapped ? '' : both(`<ellipse cx="56" cy="99" rx="8" ry="12" fill="${cfg.skin}"/><path d="M55 93Q50 99 55 106" stroke="${skinShadow}" stroke-width="2" fill="none"/>`),
       look.layer('ears'),
       faceShape(cfg.faceShape, cfg.skin),
@@ -958,16 +1040,17 @@ function seatedBottoms(cfg, hw) {
   const { bottoms, bottomColor: c, skin } = cfg;
   const L0 = 100 - hw, R0 = 100 + hw;
   const dress = cfg.outfit === 'dress';
-  const bareShins = dress || bottoms === 'shorts' || bottoms === 'skirt';
+  const skirtLike = ['skirt', 'kilt', 'maxiSkirt'].includes(bottoms);
+  const bareShins = dress || ['shorts', 'skirt', 'kilt'].includes(bottoms);
   const shin = bareShins ? skin : c;
   const knee = bottoms === 'shorts' && !dress ? skin : shade(dress ? skin : c, -0.08);
   let s = both(`<rect x="${L0 + 1}" y="${KNEE_Y}" width="${hw - 4}" height="${SEAT_SHIN_END - KNEE_Y}" rx="6" fill="${shin}"/>`);
   if (bottoms === 'joggers' && !dress) s += both(`<rect x="${L0}" y="${SEAT_SHIN_END - 12}" width="${hw - 2}" height="12" rx="3" fill="${shade(c, -0.25)}"/>`);
   if (!dress) {
-    const flare = bottoms === 'skirt' ? 12 : 7;
-    s += `<path d="M${L0 - 3} ${WAIST_Y - 8}H${R0 + 3}L${R0 + flare} ${KNEE_Y + (bottoms === 'skirt' ? 6 : 0)}Q100 ${KNEE_Y + 8} ${L0 - flare} ${KNEE_Y + (bottoms === 'skirt' ? 6 : 0)}Z" fill="${c}"/>`;
+    const flare = skirtLike ? 12 : 7;
+    s += `<path d="M${L0 - 3} ${WAIST_Y - 8}H${R0 + 3}L${R0 + flare} ${KNEE_Y + (skirtLike ? 6 : 0)}Q100 ${KNEE_Y + 8} ${L0 - flare} ${KNEE_Y + (skirtLike ? 6 : 0)}Z" fill="${c}"/>`;
   }
-  if (bottoms !== 'skirt' || dress) s += both(`<ellipse cx="${100 - hw / 2 - 1}" cy="${KNEE_Y}" rx="${hw / 2 + 2}" ry="7" fill="${knee}"/>`);
+  if (!skirtLike || dress) s += both(`<ellipse cx="${100 - hw / 2 - 1}" cy="${KNEE_Y}" rx="${hw / 2 + 2}" ry="7" fill="${knee}"/>`);
   return s;
 }
 
