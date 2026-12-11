@@ -22,12 +22,19 @@ export const svgBox = (svg, cls = 'avatar', alt = null) =>
 export const label = (s) => String(s).replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
 
 let toastTimer;
-export function toast(msg, isError = false) {
+/**
+ * Show a short message. Pass `action: { label, run }` for an inline button such as "Undo";
+ * toasts with an action stay up longer.
+ */
+export function toast(msg, isError = false, { action } = {}) {
   const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.className = 'show' + (isError ? ' error' : '');
+  t.replaceChildren(msg);
+  if (action) {
+    t.append(h('button', { type: 'button', class: 'toast-action', onclick: () => { t.className = ''; action.run(); } }, action.label));
+  }
+  t.className = 'show' + (isError ? ' error' : '') + (action ? ' has-action' : '');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (t.className = ''), 2800);
+  toastTimer = setTimeout(() => (t.className = ''), action ? 6000 : 2800);
 }
 
 export async function api(method, url, body) {
@@ -43,16 +50,79 @@ export async function api(method, url, body) {
 
 export async function copyText(text, msg = 'Copied') {
   try { await navigator.clipboard.writeText(text); toast(msg); }
-  catch { window.prompt('Copy this:', text); }
+  catch { secretDialog({ title: 'Copy this', message: 'Your browser blocked automatic copying. Select the text and copy it.', value: text }); }
 }
 
 /** A modal dialog. Returns the <dialog>; it removes itself on close. */
 export function modal(cls, ...children) {
   const dlg = h('dialog', { class: 'card dialog ' + (cls || ''), onclose: () => dlg.remove() }, ...children);
-  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  // Clicking the backdrop closes it, unless the dialog sets data-sticky.
+  dlg.addEventListener('click', (e) => { if (e.target === dlg && !dlg.dataset.sticky) dlg.close(); });
   document.body.append(dlg);
   dlg.showModal();
   return dlg;
+}
+
+// ---------- in-app dialogs (replace window.confirm / window.prompt) ----------
+function askDialog({ title, message, body = [], confirmLabel = 'OK', cancelLabel = 'Cancel', danger = false, onOpen, result }) {
+  return new Promise((resolve) => {
+    let value = null;
+    const ok = h('button', { type: 'submit', class: danger ? 'danger' : 'primary' }, confirmLabel);
+    const form = h('form', { method: 'dialog', class: 'ask', onsubmit: (e) => {
+      e.preventDefault();
+      if (ok.disabled) return;
+      value = result();
+      dlg.close();
+    } },
+      h('h2', {}, title),
+      message ? h('p', { class: 'muted' }, message) : null,
+      ...body,
+      h('div', { class: 'row end' },
+        cancelLabel ? h('button', { type: 'button', onclick: () => dlg.close() }, cancelLabel) : null,
+        ok),
+    );
+    const dlg = modal('ask-dialog', form);
+    const head = form.querySelector('h2'); head.id = 'ask-' + Math.random().toString(36).slice(2); dlg.setAttribute('aria-labelledby', head.id);
+    dlg.addEventListener('close', () => resolve(value));
+    onOpen?.(ok);
+  });
+}
+
+/** Ask a yes/no question. Resolves true when confirmed. */
+export async function confirmDialog({ title, message, confirmLabel = 'OK', danger = false }) {
+  return (await askDialog({ title, message, confirmLabel, danger, result: () => true,
+    onOpen: (ok) => ok.focus() })) === true;
+}
+
+/**
+ * Ask for a line of text. Resolves the trimmed text, or null if cancelled.
+ * `mustEqual` keeps the confirm button disabled until the text matches exactly (for "type your name to delete").
+ */
+export async function promptDialog({ title, message, label: text = '', value = '', confirmLabel = 'OK', danger = false, mustEqual = null, maxLength = 80, type = 'text' }) {
+  const input = h('input', { type, value, maxlength: String(maxLength), autocomplete: type === 'password' ? 'current-password' : 'off', spellcheck: 'false', 'aria-label': text || title });
+  return askDialog({
+    title, message, confirmLabel, danger,
+    body: [text ? h('label', {}, text, input) : input],
+    result: () => (type === 'password' ? input.value : input.value.trim()) || null,
+    onOpen: (ok) => {
+      const check = () => { ok.disabled = mustEqual != null ? input.value.trim() !== mustEqual : !input.value.trim(); };
+      input.addEventListener('input', check);
+      check();
+      input.focus();
+      input.select();
+    },
+  });
+}
+
+/** Show a value the person must copy now (e.g. a temporary password), with a Copy button. */
+export async function secretDialog({ title, message, value }) {
+  const field = h('input', { type: 'text', value, readonly: '', class: 'mono', 'aria-label': title });
+  await askDialog({
+    title, message, confirmLabel: 'Done', cancelLabel: null,
+    body: [h('div', { class: 'row' }, field, h('button', { type: 'button', onclick: () => copyText(value) }, 'Copy'))],
+    result: () => true,
+    onOpen: () => { field.focus(); field.select(); },
+  });
 }
 
 /**
@@ -103,3 +173,17 @@ export function keepFocus(fn) {
   fn();
   if (key) document.querySelector(`[data-fk="${CSS.escape(key)}"]`)?.focus();
 }
+
+// ---------- icons ----------
+// Simple stroke icons (inline SVG is allowed by the CSP; inline styles are not).
+const ICONS = {
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  unlock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1.2"/>',
+  dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/>',
+  compare: '<path d="M12 3v18"/><rect x="3" y="5" width="18" height="14" rx="2"/>',
+  more: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
+};
+export const icon = (name) => h('span', { class: 'icon', 'aria-hidden': 'true',
+  html: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>` });

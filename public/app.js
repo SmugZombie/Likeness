@@ -1,11 +1,12 @@
 import { renderAvatar, randomAvatar } from '/shared/avatar.js';
-import { h, svgBox, api } from './lib/dom.js';
+import { h, svgBox, api, confirmDialog } from './lib/dom.js';
 import { state, loadConfig, refreshRendersIfStale } from './state.js';
 import { renderStickers } from './views/stickers.js';
 import { renderEditor, resetEditorState } from './views/editor.js';
 import { renderTeam } from './views/team.js';
 import { renderSettings } from './views/settings.js';
 import { renderAdmin } from './views/admin.js';
+import { welcomeWizard } from './views/welcome.js';
 
 // ---------- auth ----------
 async function renderAuth(root, { invite = '', ssoError = '' } = {}) {
@@ -91,11 +92,21 @@ async function route() {
     root.replaceChildren(shell(name, h('p', { class: 'error-text' }, e.message)));
   }
   refreshRendersIfStale();
+  if (state.user?.prefs?.onboarded === false && !wizardShown) {
+    wizardShown = true;
+    welcomeWizard().then(() => { if (name === 'stickers' || name === 'team') route(); });
+  }
 }
+let wizardShown = false;
 
-window.addEventListener('hashchange', (e) => {
-  if (state.dirty && e.isTrusted !== false && !window.confirm('You have unsaved avatar changes. Leave anyway?')) {
+window.addEventListener('hashchange', async (e) => {
+  if (state.dirty && e.isTrusted !== false && !location.hash.startsWith('#/editor')) {
+    const target = location.hash;
     history.replaceState(null, '', '#/editor');
+    const leave = await confirmDialog({ title: 'Leave without saving?', message: 'You have unsaved avatar changes.', confirmLabel: 'Discard changes', danger: true });
+    if (!leave) return;
+    state.dirty = false;
+    location.hash = target;
     return;
   }
   if (!state.user) { state.config = null; state.mine = null; }

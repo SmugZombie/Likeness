@@ -1,5 +1,5 @@
 import { escapeXml } from '/shared/avatar.js';
-import { h, api, toast, copyText } from '../lib/dom.js';
+import { h, api, toast, copyText, confirmDialog, promptDialog } from '../lib/dom.js';
 import { state, shareBase, renderShareImages } from '../state.js';
 
 let installPrompt = null;
@@ -91,7 +91,7 @@ export function renderSettings() {
       u.hasSso
         ? [h('p', { class: 'muted' }, 'Your account is linked to your organisation’s sign-in.'),
           status.passwordLogin !== false && h('button', { type: 'button', onclick: async () => {
-            if (!window.confirm('Unlink SSO? You will need your password to sign in.')) return;
+            if (!await confirmDialog({ title: 'Unlink SSO?', message: 'You will need your Likeness password to sign in.', confirmLabel: 'Unlink' })) return;
             state.user = (await api('DELETE', '/api/me/sso')).user; toast('SSO unlinked'); rerender();
           } }, 'Unlink SSO')]
         : [h('p', { class: 'muted' }, 'Link your organisation account so you can sign in with SSO.'), h('a', { class: 'button', href: '/auth/oidc/start?link=1' }, 'Link SSO account')]),
@@ -113,7 +113,7 @@ export function renderSettings() {
       } }), 'Enable public share links'),
       shareLinks,
       u.shareEnabled && h('button', { type: 'button', onclick: async () => {
-        if (!window.confirm('Old links (and email signatures) will stop working immediately. Continue?')) return;
+        if (!await confirmDialog({ title: 'Regenerate share links?', message: 'Your old links, and any email signatures using them, stop working immediately.', confirmLabel: 'Regenerate', danger: true })) return;
         state.user = (await api('POST', '/api/me/sharing/rotate')).user; toast('New links generated'); rerender();
       } }, 'Revoke & regenerate links'),
     ),
@@ -125,12 +125,14 @@ export function renderSettings() {
     h('div', { class: 'card' },
       h('h2', {}, 'Your data'),
       h('p', { class: 'muted' }, 'Likeness stores your username, display name, a password hash, your avatar, saved looks and stickers, and favourites. No analytics, no third-party requests.'),
-      h('div', { class: 'row wrap' },
+      h('div', { class: 'row wrap left' },
         h('a', { class: 'button', href: '/api/me/export' }, 'Export my data'),
         h('button', { type: 'button', onclick: async () => { await api('POST', '/api/logout'); state.user = null; location.hash = '#/stickers'; rerender(); } }, 'Sign out'),
         h('button', { type: 'button', class: 'danger', onclick: async () => {
           const ssoOnly = u.hasSso && status.passwordLogin === false;
-          const answer = window.prompt(ssoOnly ? `This permanently deletes your account. Type your username (${u.username}) to confirm:` : 'This permanently deletes your account and avatar. Enter your password to confirm:');
+          const answer = ssoOnly
+            ? await promptDialog({ title: 'Delete your account?', message: 'This permanently deletes your account, avatar, looks and stickers. It cannot be undone.', label: `Type your username (${u.username}) to confirm`, mustEqual: u.username, confirmLabel: 'Delete my account', danger: true })
+            : await promptDialog({ title: 'Delete your account?', message: 'This permanently deletes your account, avatar, looks and stickers. It cannot be undone.', label: 'Your password', type: 'password', maxLength: 200, confirmLabel: 'Delete my account', danger: true });
           if (!answer) return;
           try { await api('DELETE', '/api/me', ssoOnly ? { confirm: answer } : { password: answer }); state.user = null; toast('Account deleted'); rerender(); } catch (e) { toast(e.message, true); }
         } }, 'Delete my account')),

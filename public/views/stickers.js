@@ -1,9 +1,9 @@
 import {
   OPTIONS, EXPRESSIONS, PROPS, POSES, BODIES, STICKER_GROUPS, ANIMATIONS, CAPTION_STYLES, CAPTION_POSITIONS, CAPTION_SIZES,
 } from '/shared/avatar.js';
-import { h, svgBox, label, api, toast, modal } from '../lib/dom.js';
-import { download, zipOfPngs } from '../lib/image.js';
-import { state, shareBase, renderSticker, allStickers, loadMine, isFavorite, toggleFavorite, teamLogo } from '../state.js';
+import { h, svgBox, label, api, toast, modal, promptDialog } from '../lib/dom.js';
+import { download, zipOfPngs, copyImage, exportPrefs, FRAME_COUNT } from '../lib/image.js';
+import { state, shareBase, renderSticker, allStickers, loadMine, isFavorite, toggleFavorite, teamLogo, recordRecent } from '../state.js';
 import { stickerDialog } from './sticker-dialog.js';
 
 /** Share URL for a sticker: hosted PNG for unchanged built-in/team stickers, else a server-rendered SVG. */
@@ -29,7 +29,7 @@ export function openSticker(s, { onChange } = {}) {
   const u = state.user;
   const actions = (opts, getDlg) => [
     h('button', { type: 'button', onclick: async () => {
-      const name = window.prompt('Name for this sticker:', opts.caption || s.name || 'My sticker');
+      const name = await promptDialog({ title: s.kind === 'mine' ? 'Update saved sticker' : 'Save to My stickers', label: 'Name', value: s.kind === 'mine' ? s.name : opts.caption || s.name || 'My sticker', confirmLabel: 'Save', maxLength: 60 });
       if (!name) return;
       try {
         if (s.kind === 'mine') await api('PUT', `/api/me/stickers/${s.savedId}`, { name, opts: stripMeta(opts) });
@@ -40,12 +40,17 @@ export function openSticker(s, { onChange } = {}) {
       } catch (e) { toast(e.message, true); }
     } }, s.kind === 'mine' ? 'Update saved sticker' : 'Save to my stickers'),
     s.kind === 'mine' && h('button', { type: 'button', class: 'danger', onclick: async () => {
-      if (!window.confirm(`Delete "${s.name}"?`)) return;
+      const saved = { name: s.name, opts: stripMeta(s) };
       await api('DELETE', `/api/me/stickers/${s.savedId}`);
       await loadMine(true);
       getDlg().close();
-      toast('Deleted');
       onChange?.();
+      toast(`Deleted "${s.name}"`, false, { action: { label: 'Undo', run: async () => {
+        await api('POST', '/api/me/stickers', saved);
+        await loadMine(true);
+        onChange?.();
+        toast('Restored');
+      } } });
     } }, 'Delete'),
   ];
   stickerDialog({
@@ -61,16 +66,56 @@ export function openSticker(s, { onChange } = {}) {
   });
 }
 
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Copy a sticker straight to the clipboard, using the person's remembered export settings. */
+async function quickCopy(s, onChange) {
+  const p = exportPrefs();
+  const svg = renderSticker(state.user.avatar, s, { transparent: p.transparent || undefined });
+  if (await copyImage(svg, Math.min(p.size, 1024))) {
+    recordRecent(s.id);
+    toast(`Copied "${s.caption || s.name}". Paste it anywhere.`, false, { action: { label: 'Customise…', run: () => openSticker(s, { onChange }) } });
+  }
+}
+
 function tile(s, onChange) {
   const u = state.user;
   const svg = renderSticker(u.avatar, s);
   const fav = isFavorite(s.id);
+  const name = s.name || s.caption;
+  const art = svgBox(svg, 'avatar', name);
+  // Stickers with a date to fill in (e.g. "OOO until…") open the dialog instead of copying.
+  const needsInput = !!s.template;
+  const main = h('button', { class: 'sticker', title: needsInput ? `${name}: pick a date` : `Copy "${name}"`,
+    onclick: () => (needsInput ? openSticker(s, { onChange }) : quickCopy(s, onChange)) }, art);
+  // Animated stickers play on hover/focus so people can see the motion before opening them.
+  if (s.animation && s.animation !== 'none') {
+    let timer = null;
+    const start = () => {
+      if (timer || reducedMotion()) return;
+      let f = 0;
+      timer = setInterval(() => { art.innerHTML = renderSticker(u.avatar, s, { t: f++ / FRAME_COUNT }); }, 80);
+    };
+    const stop = () => { clearInterval(timer); timer = null; art.innerHTML = svg; };
+    main.addEventListener('pointerenter', start);
+    main.addEventListener('pointerleave', stop);
+    main.addEventListener('focus', start);
+    main.addEventListener('blur', stop);
+    main.append(h('span', { class: 'anim-badge', 'aria-hidden': 'true', title: 'Animated' }, '▶'));
+  }
   return h('div', { class: 'sticker-tile' + (s.body === 'full' ? ' tall' : '') },
-    h('button', { class: 'sticker', title: s.name || s.caption, onclick: () => openSticker(s, { onChange }) },
-      svgBox(svg, 'avatar', s.name || s.caption)),
+    main,
+    h('button', { class: 'more-btn', 'aria-label': `Customise or export ${name}`, title: 'Customise, download, share…', onclick: () => openSticker(s, { onChange }) }, '⋯'),
     h('button', { class: 'star' + (fav ? ' on' : ''), 'aria-pressed': String(fav), 'aria-label': `${fav ? 'Remove' : 'Add'} ${s.caption} ${fav ? 'from' : 'to'} favourites`,
       title: fav ? 'Unfavourite' : 'Favourite', onclick: () => { toggleFavorite(s.id); onChange(); } }, fav ? '★' : '☆'));
 }
+
+// "/" jumps to sticker search from anywhere on the stickers page.
+document.addEventListener('keydown', (e) => {
+  if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
+  const search = document.querySelector('input.search');
+  if (search) { e.preventDefault(); search.focus(); }
+});
 
 function emojiPackDialog() {
   const u = state.user;
@@ -141,7 +186,7 @@ function composer(onSaved) {
       h('div', { class: 'row' },
         h('button', { class: 'primary', type: 'button', onclick: () => openSticker({ ...opts(), id: 'custom', kind: 'custom' }, { onChange: onSaved }) }, 'Use this sticker'),
         h('button', { type: 'button', onclick: async () => {
-          const name = window.prompt('Name for this sticker:', custom.caption || 'My sticker');
+          const name = await promptDialog({ title: 'Save to My stickers', label: 'Name', value: custom.caption || 'My sticker', confirmLabel: 'Save', maxLength: 60 });
           if (!name) return;
           try { await api('POST', '/api/me/stickers', { name, opts: opts() }); await loadMine(true); toast('Saved to My stickers'); onSaved(); }
           catch (e) { toast(e.message, true); }
@@ -178,9 +223,9 @@ export async function renderStickers() {
 
   root.append(
     h('div', { class: 'section-head' },
-      h('div', {}, h('h2', {}, 'Your stickers'), h('p', { class: 'muted' }, 'Click a sticker to copy it, then paste into Slack, Teams, email or docs.')),
+      h('div', {}, h('h2', {}, 'Your stickers'), h('p', { class: 'muted' }, 'Click a sticker to copy it, then paste into Slack, Teams, email or docs. Use ⋯ to edit the caption, animate or download.')),
       h('div', { class: 'row' },
-        h('input', { type: 'search', class: 'search', placeholder: 'Search stickers…', 'aria-label': 'Search stickers', oninput: (e) => { term = e.target.value.trim(); draw(); } }),
+        h('input', { type: 'search', class: 'search', placeholder: 'Search stickers…  /', 'aria-label': 'Search stickers', oninput: (e) => { term = e.target.value.trim(); draw(); } }),
         h('button', { type: 'button', onclick: emojiPackDialog }, 'Emoji pack'))),
     recents, tabs, grid, composer(draw),
   );

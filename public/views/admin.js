@@ -1,5 +1,5 @@
 import { EXPRESSIONS, PROPS, POSES, ANIMATIONS, isLogo } from '/shared/avatar.js';
-import { h, svgBox, label, api, toast, copyText, formatDate, formatDateTime } from '../lib/dom.js';
+import { h, svgBox, label, api, toast, copyText, formatDate, formatDateTime, confirmDialog, promptDialog, secretDialog } from '../lib/dom.js';
 import { blobToDataUrl } from '../lib/image.js';
 import { state, renderSticker, loadConfig } from '../state.js';
 
@@ -155,12 +155,14 @@ function usersCard(data) {
         } }), 'Admin')),
         h('td', { class: 'row' }, x.id !== state.user.id && [
           h('button', { type: 'button', class: 'small', onclick: async () => {
-            if (!window.confirm(`Reset password for @${x.username}? They will be signed out.`)) return;
-            const { tempPassword } = await api('PATCH', `/api/admin/users/${x.id}`, { resetPassword: true });
-            window.prompt(`Temporary password for @${x.username} (shown once):`, tempPassword);
+            if (!await confirmDialog({ title: `Reset @${x.username}'s password?`, message: 'They will be signed out everywhere and get a temporary password from you.', confirmLabel: 'Reset password', danger: true })) return;
+            try {
+              const { tempPassword } = await api('PATCH', `/api/admin/users/${x.id}`, { resetPassword: true });
+              await secretDialog({ title: `Temporary password for @${x.username}`, message: 'Shown once. Send it to them privately; they should change it after signing in.', value: tempPassword });
+            } catch (e) { toast(e.message, true); }
           } }, 'Reset password'),
           h('button', { type: 'button', class: 'small danger', onclick: async () => {
-            if (!window.confirm(`Permanently delete @${x.username} and their avatar?`)) return;
+            if (!await promptDialog({ title: `Delete @${x.username}?`, message: 'This permanently deletes their account, avatar, looks and stickers. It cannot be undone.', label: `Type ${x.username} to confirm`, mustEqual: x.username, confirmLabel: 'Delete user', danger: true })) return;
             await api('DELETE', `/api/admin/users/${x.id}`); toast('User deleted'); rerender();
           } }, 'Delete'),
         ]),

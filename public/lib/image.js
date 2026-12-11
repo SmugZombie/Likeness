@@ -1,7 +1,30 @@
 // Image export, all local in the browser: SVG -> canvas -> PNG / WebP / GIF, zip packs, clipboard, share sheet.
 import { h, toast } from './dom.js';
 import { encodeGif } from './gif.js';
+import { assembleApng } from './apng.js';
 import { createZip } from './zip.js';
+
+// ---------- bundled caption font ----------
+// Images made from SVG can't load fonts from the page, so exports embed the font as a data URL.
+// That way captions look identical on every computer and in every chat app.
+let fontStyle = null;
+async function fontDefs() {
+  if (fontStyle == null) {
+    try {
+      const buf = new Uint8Array(await (await fetch('/fonts/inter-latin-wght.woff2')).arrayBuffer());
+      let bin = '';
+      for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+      fontStyle = `<defs><style>@font-face{font-family:LikenessCaption;src:url(data:font/woff2;base64,${btoa(bin)}) format("woff2");font-weight:100 900}</style></defs>`;
+    } catch { fontStyle = ''; }
+  }
+  return fontStyle;
+}
+/** Embed the caption font into an SVG that uses it. */
+export async function withFont(svg) {
+  if (!svg.includes('LikenessCaption') || svg.includes('@font-face')) return svg;
+  const i = svg.indexOf('>') + 1;
+  return svg.slice(0, i) + (await fontDefs()) + svg.slice(i);
+}
 
 const viewBox = (svg) => {
   const [, , vw, vh] = (/viewBox="([^"]+)"/.exec(svg)?.[1] || '0 0 200 200').split(' ').map(Number);
@@ -13,6 +36,7 @@ const viewBox = (svg) => {
  * @returns {Promise<HTMLCanvasElement>}
  */
 export async function svgToCanvas(svg, width = 512, { square = false } = {}) {
+  svg = await withFont(svg);
   const { vw, vh } = viewBox(svg);
   const ratio = vh / vw;
   const drawW = square ? Math.round(width * Math.min(1, 1 / ratio)) : width;
@@ -38,7 +62,7 @@ export const blobToDataUrl = (b) => new Promise((r) => { const fr = new FileRead
 
 export const FRAME_COUNT = 12;
 /** Render an animated sticker to GIF. `frameSvg(t)` returns the SVG for loop position t (0..1). */
-export async function framesToGif(frameSvg, width = 256, frames = FRAME_COUNT, delayMs = 80) {
+export async function framesToGif(frameSvg, width = 256, { frames = FRAME_COUNT, delayMs = 80, matte = null } = {}) {
   const pixels = [];
   let w = 0, ht = 0;
   for (let i = 0; i < frames; i++) {
@@ -46,16 +70,30 @@ export async function framesToGif(frameSvg, width = 256, frames = FRAME_COUNT, d
     w = c.width; ht = c.height;
     pixels.push(c.getContext('2d').getImageData(0, 0, w, ht).data);
   }
-  return new Blob([encodeGif({ width: w, height: ht, frames: pixels, delayMs })], { type: 'image/gif' });
+  return new Blob([encodeGif({ width: w, height: ht, frames: pixels, delayMs, matte })], { type: 'image/gif' });
 }
+
+/** Animated PNG: smooth transparent edges, plays in browsers, Discord, Telegram and most docs. */
+export async function framesToApng(frameSvg, width = 256, { frames = FRAME_COUNT, delayMs = 80 } = {}) {
+  const pngs = [];
+  for (let i = 0; i < frames; i++) {
+    const blob = await canvasBlob(await svgToCanvas(frameSvg(i / frames), width), 'image/png');
+    pngs.push(new Uint8Array(await blob.arrayBuffer()));
+  }
+  return new Blob([assembleApng(pngs, delayMs)], { type: 'image/apng' });
+}
+
+const hexRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
 /**
  * Produce an export in the chosen format.
- * @param {{svg:string, frameSvg?:(t:number)=>string, format:'png'|'webp'|'svg'|'gif', width:number}} o
+ * @param {{svg:string, frameSvg?:(t:number)=>string, format:'png'|'webp'|'svg'|'gif'|'apng', width:number, matte?:string}} o
+ *   `matte` (hex) blends GIF edges against the background the GIF will be shown on.
  */
-export async function exportBlob({ svg, frameSvg, format, width }) {
-  if (format === 'svg') return new Blob([svg], { type: 'image/svg+xml' });
-  if (format === 'gif') return framesToGif(frameSvg || (() => svg), Math.min(width, 512));
+export async function exportBlob({ svg, frameSvg, format, width, matte }) {
+  if (format === 'svg') return new Blob([await withFont(svg)], { type: 'image/svg+xml' });
+  if (format === 'gif') return framesToGif(frameSvg || (() => svg), Math.min(width, 512), { matte: matte ? hexRgb(matte) : null });
+  if (format === 'apng') return framesToApng(frameSvg || (() => svg), Math.min(width, 512));
   const canvas = await svgToCanvas(svg, width);
   if (format === 'webp') {
     const b = await canvasBlob(canvas, 'image/webp', 0.92);
@@ -119,4 +157,14 @@ export async function pool(items, limit, fn) {
     }
   }));
   return out;
+}
+
+// ---------- remembered export settings ----------
+const EXPORT_KEY = 'likeness.export';
+const EXPORT_DEFAULTS = { stillFormat: 'png', animFormat: 'gif', size: 512, transparent: false, matte: '#ffffff' };
+export function exportPrefs() {
+  try { return { ...EXPORT_DEFAULTS, ...JSON.parse(localStorage.getItem(EXPORT_KEY) || '{}') }; } catch { return { ...EXPORT_DEFAULTS }; }
+}
+export function saveExportPrefs(patch) {
+  try { localStorage.setItem(EXPORT_KEY, JSON.stringify({ ...exportPrefs(), ...patch })); } catch { /* private mode */ }
 }

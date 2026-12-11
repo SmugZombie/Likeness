@@ -1,10 +1,10 @@
 // Likeness service worker: keeps the app shell available offline. It never caches API calls,
 // share links or sign-in routes, so nothing personal is stored here beyond the public app code.
-const CACHE = 'likeness-shell-v3';
+const CACHE = 'likeness-shell-v4';
 const SHELL = [
   '/', '/index.html', '/styles.css', '/app.js', '/state.js', '/manifest.webmanifest', '/favicon.svg', '/icon-192.png',
-  '/lib/dom.js', '/lib/image.js', '/lib/gif.js', '/lib/zip.js',
-  '/views/stickers.js', '/views/editor.js', '/views/team.js', '/views/settings.js', '/views/admin.js', '/views/sticker-dialog.js',
+  '/lib/dom.js', '/lib/image.js', '/lib/gif.js', '/lib/zip.js', '/lib/apng.js', '/fonts/inter-latin-wght.woff2',
+  '/views/stickers.js', '/views/editor.js', '/views/team.js', '/views/settings.js', '/views/admin.js', '/views/sticker-dialog.js', '/views/welcome.js',
   '/shared/avatar.js',
 ];
 

@@ -1,7 +1,7 @@
 import {
-  renderAvatar, sanitizeAvatar, randomAvatar, avatarToCode, avatarFromCode, OPTIONS, COLOR_FIELDS, EXPRESSIONS, POSES,
+  renderAvatar, sanitizeAvatar, randomAvatar, randomizeFields, avatarToCode, avatarFromCode, OPTIONS, COLOR_FIELDS, EXPRESSIONS, POSES,
 } from '/shared/avatar.js';
-import { h, svgBox, label, api, toast, copyText, radioGroup, radio, formatDate, keepFocus } from '../lib/dom.js';
+import { h, svgBox, label, api, toast, copyText, radioGroup, radio, formatDate, keepFocus, icon } from '../lib/dom.js';
 import { state, renderShareImages } from '../state.js';
 
 const TABS = {
@@ -27,9 +27,9 @@ const FIELD_HINTS = {
   mask: 'Covers the mouth, so it hides most expressions.',
 };
 const NAMES = { noseStud: 'Nose stud', noseRing: 'Nose ring', behindEar: 'Hearing aids', cochlear: 'Cochlear implant' };
-const optName = (v) => NAMES[v] || label(v);
+export const optName = (v) => NAMES[v] || label(v);
 
-function thumb(cfg, field, opt) {
+export function thumb(cfg, field, opt) {
   const next = { ...cfg, [field]: opt };
   if (THUMB_CROP[field]) {
     return renderAvatar(next, { body: 'full', expression: 'neutral', transparent: !['bodyShape', 'mobilityAid'].includes(field) })
@@ -56,8 +56,18 @@ export async function renderEditor() {
 
   const preview = h('div', { class: 'avatar big', role: 'img', 'aria-label': 'Avatar preview' });
   const saveBtn = h('button', { class: 'primary', type: 'button', onclick: save }, 'Save');
-  const undoBtn = h('button', { type: 'button', title: 'Undo (⌘Z / Ctrl+Z)', 'aria-label': 'Undo', onclick: () => undo() }, '↶');
-  const redoBtn = h('button', { type: 'button', title: 'Redo (⇧⌘Z / Ctrl+Y)', 'aria-label': 'Redo', onclick: () => redo() }, '↷');
+  const undoBtn = h('button', { type: 'button', class: 'icon-btn', title: 'Undo (⌘Z / Ctrl+Z)', 'aria-label': 'Undo', onclick: () => undo() }, icon('undo'));
+  const redoBtn = h('button', { type: 'button', class: 'icon-btn', title: 'Redo (⇧⌘Z / Ctrl+Y)', 'aria-label': 'Redo', onclick: () => redo() }, icon('redo'));
+  // Hold to see the saved avatar, release to go back to the draft.
+  let comparing = false;
+  const compare = (on) => { if (comparing === on) return; comparing = on; compareBtn.setAttribute('aria-pressed', String(on)); refresh(); };
+  const compareBtn = h('button', { type: 'button', class: 'icon-btn', title: 'Hold to compare with your saved avatar', 'aria-label': 'Hold to compare with saved avatar', 'aria-pressed': 'false',
+    onpointerdown: (e) => { e.preventDefault(); compare(true); }, onpointerup: () => compare(false), onpointerleave: () => compare(false), onpointercancel: () => compare(false),
+    onkeydown: (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); compare(true); } },
+    onkeyup: (e) => { if (e.key === ' ' || e.key === 'Enter') compare(false); },
+    onblur: () => compare(false), oncontextmenu: (e) => e.preventDefault() }, icon('compare'));
+  // A compact preview that stays in view on phones while scrolling through options.
+  const miniPreview = h('div', { class: 'avatar mini-preview', 'aria-hidden': 'true' });
   const panel = h('div', { class: 'options' });
   const tabs = h('div', { class: 'tabs', role: 'tablist' });
   const bodyToggle = h('div', { class: 'seg' });
@@ -66,8 +76,13 @@ export async function renderEditor() {
   const wardrobe = h('div', { class: 'wardrobe' });
 
   const refresh = () => keepFocus(() => {
-    preview.innerHTML = renderAvatar(state.draft, { expression: state.previewExpr, body: state.previewBody, pose: state.previewPose });
+    const shown = comparing ? sanitizeAvatar(state.user.avatar) : state.draft;
+    preview.innerHTML = renderAvatar(shown, { expression: state.previewExpr, body: state.previewBody, pose: state.previewPose });
     preview.classList.toggle('is-full', state.previewBody === 'full');
+    preview.classList.toggle('comparing', comparing);
+    preview.dataset.label = comparing ? 'Saved' : '';
+    miniPreview.innerHTML = renderAvatar(shown, { expression: state.previewExpr, body: FULL_BODY_TABS.has(state.editorTab) ? 'full' : 'bust', pose: state.previewPose });
+    compareBtn.disabled = !state.dirty;
     saveBtn.disabled = !state.dirty;
     saveBtn.textContent = state.dirty ? 'Save' : 'Saved';
     undoBtn.disabled = !state.history.length;
@@ -120,7 +135,7 @@ export async function renderEditor() {
     const on = state.locks.has(field);
     return h('button', { type: 'button', 'data-fk': 'lock:' + field, class: 'lock' + (on ? ' on' : ''), 'aria-pressed': String(on),
       title: on ? 'Locked: Randomize keeps this' : 'Lock this for Randomize', 'aria-label': `Lock ${label(field)}`,
-      onclick: () => { on ? state.locks.delete(field) : state.locks.add(field); drawPanel(); } }, on ? '🔒' : '🔓');
+      onclick: () => { on ? state.locks.delete(field) : state.locks.add(field); drawPanel(); } }, icon(on ? 'lock' : 'unlock'), h('span', {}, on ? 'Locked' : 'Lock'));
   };
 
   function costumeExpiry() {
@@ -144,7 +159,12 @@ export async function renderEditor() {
         if (FULL_BODY_TABS.has(t)) state.previewBody = 'full';
         drawPanel(); refresh();
       } }, t)));
-    panel.replaceChildren(...TABS[state.editorTab].map((field) => {
+    const tabFields = TABS[state.editorTab].filter((f) => !state.locks.has(f));
+    const tabTools = h('div', { class: 'tab-tools' },
+      h('button', { type: 'button', class: 'small', 'data-fk': 'dice-tab', disabled: !tabFields.length,
+        title: tabFields.length ? `Random ${state.editorTab.toLowerCase()} (locked fields stay)` : 'Everything on this tab is locked',
+        onclick: () => commit(sanitizeAvatar(randomizeFields(state.draft, tabFields))) }, icon('dice'), ` Random ${state.editorTab.toLowerCase()}`));
+    panel.replaceChildren(tabTools, ...TABS[state.editorTab].map((field) => {
       const current = state.draft[field];
       const head = h('div', { class: 'field-head' }, h('h3', {}, label(field)), lockBtn(field));
       if (COLOR_FIELDS[field]) {
@@ -185,8 +205,11 @@ export async function renderEditor() {
             catch (e) { toast(e.message, true); }
           } }, 'Update'),
           h('button', { type: 'button', class: 'small danger', 'aria-label': `Delete look ${l.name}`, onclick: async () => {
-            if (!window.confirm(`Delete the look "${l.name}"?`)) return;
             await api('DELETE', `/api/me/looks/${l.id}`); looks = looks.filter((x) => x.id !== l.id); drawWardrobe();
+            toast(`Deleted "${l.name}"`, false, { action: { label: 'Undo', run: async () => {
+              try { const { look } = await api('POST', '/api/me/looks', { name: l.name, avatar: l.avatar }); looks = [...looks, look]; drawWardrobe(); toast('Restored'); }
+              catch (e) { toast(e.message, true); }
+            } } });
           } }, '✕'))))),
       h('form', { class: 'row', onsubmit: async (e) => {
         e.preventDefault();
@@ -239,13 +262,13 @@ export async function renderEditor() {
       poseChips,
       h('details', { class: 'expr-picker' }, h('summary', {}, 'Expressions'), exprChips),
       h('div', { class: 'row' },
-        undoBtn, redoBtn,
-        h('button', { type: 'button', title: 'Random design. Locked fields stay.', onclick: randomize }, '🎲 Randomize'),
+        undoBtn, redoBtn, compareBtn,
+        h('button', { type: 'button', title: 'Random design. Locked fields stay.', onclick: randomize }, icon('dice'), ' Randomize'),
         h('button', { type: 'button', onclick: () => { commit(sanitizeAvatar(state.user.avatar)); state.costumeUntil = state.user.costumeUntil; state.dirty = false; refresh(); } }, 'Revert'),
         saveBtn),
       codeBox,
       wardrobe,
     ),
-    h('div', { class: 'card' }, tabs, panel),
+    h('div', { class: 'card options-card' }, miniPreview, tabs, panel),
   );
 }
