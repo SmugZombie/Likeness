@@ -330,3 +330,4 @@ dialog.wizard h2 { margin: 0; }
 .wizard-body .row.space h3 { margin: 0; }
 .wizard-tools { margin-top: 0; }
 .ask { text-align: left; }
+.subhead { font-size: .78rem; color: var(--muted); font-weight: 600; margin: .6rem 0 .4rem; }

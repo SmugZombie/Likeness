@@ -1,5 +1,5 @@
 import {
-  renderAvatar, sanitizeAvatar, randomAvatar, randomizeFields, avatarToCode, avatarFromCode, OPTIONS, COLOR_FIELDS, EXPRESSIONS, POSES,
+  renderAvatar, sanitizeAvatar, randomAvatar, randomizeFields, UNIFORMS, avatarToCode, avatarFromCode, OPTIONS, COLOR_FIELDS, EXPRESSIONS, POSES,
 } from '/shared/avatar.js';
 import { h, svgBox, label, api, toast, copyText, radioGroup, radio, formatDate, keepFocus, icon } from '../lib/dom.js';
 import { state, renderShareImages } from '../state.js';
@@ -14,7 +14,7 @@ const TABS = {
   Shoes: ['shoes', 'shoeColor'],
   Body: ['bodyShape', 'mobilityAid', 'background'],
   Extras: ['glasses', 'headwear', 'earrings', 'hearingAid', 'mask'],
-  'Filters & costumes': ['filter', 'costume'],
+  'Costumes & uniforms': ['costume', 'filter'],
 };
 const FULL_BODY_TABS = new Set(['Top', 'Bottoms', 'Shoes', 'Body']);
 // Thumbnails for these fields are cropped from the full-body render so the detail is visible.
@@ -22,11 +22,11 @@ const THUMB_CROP = { bottoms: '40 199 120 135', shoes: '55 290 90 46', bodyShape
 const TEAM_COLOR_FIELDS = new Set(['outfitColor', 'accentColor', 'bottomColor', 'shoeColor', 'background']);
 const FIELD_HINTS = {
   filter: 'Turns you into something spooky. Saved as your look until you switch it off (or set a date below).',
-  costume: 'Seasonal outfits. Pick one for the holidays and set a date to switch back automatically.',
+  costume: 'Holiday outfits and work uniforms. Set a date below to switch back automatically.',
   mobilityAid: 'Shown in full-body stickers.',
   mask: 'Covers the mouth, so it hides most expressions.',
 };
-const NAMES = { noseStud: 'Nose stud', noseRing: 'Nose ring', behindEar: 'Hearing aids', cochlear: 'Cochlear implant' };
+const NAMES = { noseStud: 'Nose stud', noseRing: 'Nose ring', behindEar: 'Hearing aids', cochlear: 'Cochlear implant', swat: 'SWAT', coalMiner: 'Coal miner', dataScientist: 'Data scientist', fourthOfJuly: '4th of July', newYear: 'New Year', holidaySweater: 'Holiday sweater' };
 export const optName = (v) => NAMES[v] || label(v);
 
 export function thumb(cfg, field, opt) {
@@ -183,11 +183,16 @@ export async function renderEditor() {
             h('input', { type: 'color', class: 'custom-color', title: 'Custom colour', 'aria-label': `Custom ${label(field)}`, value: /^#/.test(current) ? current : '#ffffff',
               onchange: (e) => set(field, e.target.value) })));
       }
-      const choices = radioGroup(h('div', { class: 'choices' + (THUMB_CROP[field] ? ' crop-' + field : '') },
-        OPTIONS[field].map((opt) => radio({ 'data-fk': `${field}:${opt}`, class: 'choice' + (opt === current ? ' selected' : ''), title: optName(opt), onclick: () => set(field, opt) }, opt === current,
-          svgBox(thumb(state.draft, field, opt), 'avatar'), h('span', {}, optName(opt))))), label(field));
+      const choiceGrid = (opts, name) => radioGroup(h('div', { class: 'choices' + (THUMB_CROP[field] ? ' crop-' + field : '') },
+        opts.map((opt) => radio({ 'data-fk': `${field}:${opt}`, class: 'choice' + (opt === current ? ' selected' : ''), title: optName(opt), onclick: () => set(field, opt) }, opt === current,
+          svgBox(thumb(state.draft, field, opt), 'avatar'), h('span', {}, optName(opt))))), name);
+      // Costumes are long: show holiday outfits and work uniforms as two groups.
+      const choices = field === 'costume'
+        ? [h('h4', { class: 'subhead' }, 'Holidays'), choiceGrid(OPTIONS.costume.filter((o) => !UNIFORMS.includes(o)), 'Holiday costumes'),
+          h('h4', { class: 'subhead' }, 'Uniforms'), choiceGrid(UNIFORMS, 'Uniforms')]
+        : choiceGrid(OPTIONS[field], label(field));
       return h('section', {}, head, FIELD_HINTS[field] && h('p', { class: 'muted small hint' }, FIELD_HINTS[field]), choices);
-    }), state.editorTab === 'Filters & costumes' ? costumeExpiry() : '');
+    }), state.editorTab === 'Costumes & uniforms' ? costumeExpiry() : '');
     drawWardrobe();
   }
 

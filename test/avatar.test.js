@@ -132,3 +132,25 @@ test('v2.1 renderer: hands, seated wheelchair, per-field randomize, bundled font
   for (const k of Object.keys(base)) if (!['hairStyle', 'hairColor'].includes(k)) assert.equal(next[k], base[k], k);
   assert.deepEqual(A.sanitizeAvatar(next), next);
 });
+
+test('uniforms: each renders distinctly (bust and full), round-trips through codes, and has stickers', async () => {
+  const A = await import('../shared/avatar.js');
+  const base = { ...A.DEFAULT_AVATAR };
+  const plain = A.renderAvatar(base);
+  const seen = new Set();
+  for (const u of A.UNIFORMS) {
+    assert.ok(A.OPTIONS.costume.includes(u), u);
+    const cfg = { ...base, costume: u };
+    const bust = A.renderAvatar(cfg), full = A.renderAvatar(cfg, { body: 'full', pose: 'wave' });
+    assert.notEqual(bust, plain, u);
+    assert.ok(!seen.has(bust), `${u} looks like another uniform`);
+    seen.add(bust);
+    assert.match(full, /^<svg/);
+    assert.deepEqual(A.avatarFromCode(A.avatarToCode(cfg)), A.sanitizeAvatar(cfg), u);
+  }
+  // Appending uniforms must not shift existing costume indexes (avatar codes are positional).
+  assert.equal(A.OPTIONS.costume.indexOf('newYear'), 12);
+  const work = A.STICKERS.filter((s) => s.group === 'Work');
+  assert.ok(work.length >= 9);
+  for (const s of work) assert.ok(A.UNIFORMS.includes(s.costume), s.id);
+});

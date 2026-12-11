@@ -11,7 +11,8 @@ avatar, and Likeness turns it into a library of 50+ stickers ("Good morning", "O
   (incl. hijab and turban), earrings, piercings, hearing aids / cochlear implant, face masks, any custom colour
 - **Clothes:** 9 tops, patterns, 5 bottoms, 4 kinds of shoes, 6 body shapes, and mobility aids (cane, wheelchair)
 - **Head-and-shoulders or full body**, 9 poses, 18 expressions
-- **Filters** (zombie, skeleton, monster, vampire, alien, robot) and **holiday costumes**, with an optional
+- **Filters** (zombie, skeleton, monster, vampire, alien, robot), **holiday costumes** and **work uniforms**
+  (doctor, nurse, police, firefighter, SWAT, shopkeeper, coal miner, data scientist, nerd), with an optional
   date to switch back automatically
 - Quick-start wizard for new people (face, hair, eyes, outfit, done)
 - Undo/redo (⌘Z / ⇧⌘Z), hold-to-compare with your saved avatar, lock fields, randomize everything or one tab, full keyboard navigation
@@ -20,7 +21,7 @@ avatar, and Likeness turns it into a library of 50+ stickers ("Good morning", "O
 - **Avatar codes:** a short `LK1-…` code to back up or share a design
 
 **Stickers**
-- 70+ stickers in Everyday, Full body, Status ("In a meeting", "OOO until…", "Deploying…"), Spooky and Holidays
+- 70+ stickers in Everyday, Full body, Status ("In a meeting", "OOO until…", "Deploying…"), Work ("Putting out fires", "Trust the data"…), Spooky and Holidays
 - Click a sticker to copy it instantly; ⋯ opens the full editor. Search (`/`), ★ favourites and recently used
 - Edit any caption; caption styles (outline, banner, speech bubble), position, size and colour
 - **Animated stickers** (bounce, wiggle, pulse, shake, blink, wave, confetti) as GIF (with edge blending for light or dark chat themes) or animated PNG (smooth transparent edges)
