@@ -37,10 +37,12 @@ export const OPTIONS = {
   freckles: ['no', 'yes'],
   filter: ['none', 'zombie', 'skeleton', 'monster', 'vampire', 'alien', 'robot'],
   costume: ['none', 'santa', 'elf', 'reindeer', 'holidaySweater', 'witch', 'pumpkin', 'bunny', 'leprechaun', 'cupid', 'fourthOfJuly', 'pilgrim', 'newYear',
-    'doctor', 'nurse', 'police', 'firefighter', 'swat', 'shopkeeper', 'coalMiner', 'dataScientist', 'nerd'],
+    'doctor', 'nurse', 'police', 'firefighter', 'swat', 'shopkeeper', 'coalMiner', 'dataScientist', 'nerd',
+    'chef', 'pilot', 'astronaut', 'construction', 'mechanic', 'judge'],
 };
 /** Costumes that are work uniforms rather than holiday outfits (the editor lists them separately). */
-export const UNIFORMS = ['doctor', 'nurse', 'police', 'firefighter', 'swat', 'shopkeeper', 'coalMiner', 'dataScientist', 'nerd'];
+export const UNIFORMS = ['doctor', 'nurse', 'police', 'firefighter', 'swat', 'shopkeeper', 'coalMiner', 'dataScientist', 'nerd',
+  'chef', 'pilot', 'astronaut', 'construction', 'mechanic', 'judge'];
 
 export const COLOR_FIELDS = {
   skin: SKIN_TONES,
@@ -133,6 +135,12 @@ export const STICKERS = [
   { id: 'trust-the-data', group: 'Work', costume: 'dataScientist', expression: 'smug', prop: 'idea', caption: 'Trust the data' },
   { id: 'statistically-significant', group: 'Work', costume: 'dataScientist', body: 'full', pose: 'thumbsup', expression: 'starstruck', caption: 'Statistically significant' },
   { id: 'well-actually', group: 'Work', costume: 'nerd', expression: 'thinking', caption: 'Well, actually…' },
+  { id: 'chefs-kiss', group: 'Work', costume: 'chef', expression: 'kiss', caption: "Chef's kiss" },
+  { id: 'cleared-for-takeoff', group: 'Work', costume: 'pilot', body: 'full', pose: 'thumbsup', expression: 'proud', caption: 'Cleared for takeoff' },
+  { id: 'to-the-moon', group: 'Work', costume: 'astronaut', expression: 'starstruck', prop: 'rocket', caption: 'To the moon!' },
+  { id: 'under-construction', group: 'Work', costume: 'construction', body: 'full', pose: 'hips', expression: 'proud', caption: 'Under construction' },
+  { id: 'fixed-it', group: 'Work', costume: 'mechanic', body: 'full', pose: 'thumbsup', expression: 'happy', caption: 'Fixed it!' },
+  { id: 'approved', group: 'Work', costume: 'judge', expression: 'smug', prop: 'check', caption: 'Approved' },
   // Holidays (costumes)
   { id: 'ho-ho-ho', group: 'Holidays', costume: 'santa', body: 'full', pose: 'hips', expression: 'laugh', caption: 'Ho ho ho!' },
   { id: 'happy-holidays', group: 'Holidays', costume: 'holidaySweater', expression: 'happy', prop: 'sparkle', caption: 'Happy holidays' },
@@ -959,6 +967,57 @@ Object.assign(COSTUMES, {
     bustBody: () => bowTie(100, 168) + pens(122, 180),
     fullBody: (c, w, hw) => both(`<path d="M${100 - w + 9} ${TOP_Y + 1}L${100 - hw + 5} ${WAIST_Y}" stroke="#dc2626" stroke-width="3"/>`) + bowTie(100, TOP_Y + 8, 0.55) + pens(100 + w * 0.2, TOP_Y + 26, 0.6),
   },
+  chef: {
+    cfg: () => ({ outfit: 'longsleeve', outfitColor: '#f8fafc', accentColor: '#f8fafc', pattern: 'plain', bottoms: 'chinos', bottomColor: '#334155', shoes: 'dress', shoeColor: NIGHT }),
+    top: () => `<path d="M60 58C44 48 48 22 68 24C70 8 92 4 100 16C108 4 130 8 132 24C152 22 156 48 140 58Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><rect x="58" y="50" width="84" height="18" rx="4" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/><path d="M78 30V50M100 24V50M122 30V50" stroke="#e2e8f0" stroke-width="1.5"/>`,
+    bustBody: () => `<path d="M86 150Q100 166 114 150L110 162Q100 170 90 162Z" fill="#dc2626"/><path d="M100 164L92 200M100 164L108 200" stroke="#e2e8f0" stroke-width="1.5"/>` + [174, 186, 198].map((y) => `<circle cx="88" cy="${y}" r="2.2" fill="#94a3b8"/><circle cx="112" cy="${y}" r="2.2" fill="#94a3b8"/>`).join(''),
+    fullBody: (c, w) => `<path d="M90 ${TOP_Y}Q100 ${TOP_Y + 10} 110 ${TOP_Y}L107 ${TOP_Y + 8}Q100 ${TOP_Y + 13} 93 ${TOP_Y + 8}Z" fill="#dc2626"/>` + [22, 38, 54, 70].map((o) => `<circle cx="${100 - w * 0.25}" cy="${TOP_Y + o}" r="1.6" fill="#94a3b8"/><circle cx="${100 + w * 0.25}" cy="${TOP_Y + o}" r="1.6" fill="#94a3b8"/>`).join(''),
+  },
+  pilot: {
+    cfg: () => ({ outfit: 'blazer', outfitColor: '#1e293b', accentColor: '#f8fafc', pattern: 'plain', bottoms: 'chinos', bottomColor: '#1e293b', shoes: 'dress', shoeColor: NIGHT }),
+    top: () => `<path d="M42 42Q100 14 158 42L148 64H52Z" fill="#1e293b"/><rect x="52" y="56" width="96" height="11" fill="${NIGHT}"/><path d="M60 61H140" stroke="${GOLD}" stroke-width="2"/><path d="M58 66Q100 78 142 66L138 76Q100 88 62 76Z" fill="${NIGHT}"/><path d="M66 72Q100 82 134 72" stroke="${GOLD}" stroke-width="1.6" fill="none"/>`
+      + `<g transform="translate(100 42)"><path d="M0 0L-20 -5L-17 0L-20 5ZM0 0L20 -5L17 0L20 5Z" fill="${GOLD}"/><circle r="5" fill="${GOLD}"/></g>`,
+    bustBody: () => `<path d="M97 166H103L105 194L100 200L95 194Z" fill="${NIGHT}"/>`
+      + both(`<g transform="rotate(-26 52 168)"><rect x="38" y="163" width="28" height="9" rx="2" fill="${NIGHT}"/><path d="M48 163V172M54 163V172M60 163V172" stroke="${GOLD}" stroke-width="1.8"/></g>`)
+      + `<g transform="translate(130 176)"><path d="M0 0L-12 -3L-10 0L-12 3ZM0 0L12 -3L10 0L12 3Z" fill="${GOLD}"/><circle r="3" fill="${GOLD}"/></g>`,
+    fullBody: (c, w) => `<path d="M98.5 ${TOP_Y + 6}H101.5L103 ${TOP_Y + 44}L100 ${TOP_Y + 48}L97 ${TOP_Y + 44}Z" fill="${NIGHT}"/>`
+      + both(`<rect x="${100 - w + 2}" y="${TOP_Y - 1}" width="${w * 0.45}" height="5" rx="1.5" fill="${NIGHT}"/><path d="M${100 - w + 6} ${TOP_Y - 1}v5M${100 - w + 10} ${TOP_Y - 1}v5" stroke="${GOLD}" stroke-width="1.4"/>`)
+      + `<g transform="translate(${100 + w * 0.5} ${TOP_Y + 18}) scale(0.65)"><path d="M0 0L-12 -3L-10 0L-12 3ZM0 0L12 -3L10 0L12 3Z" fill="${GOLD}"/><circle r="3" fill="${GOLD}"/></g>`,
+  },
+  astronaut: {
+    cfg: () => ({ outfit: 'longsleeve', outfitColor: '#f1f5f9', accentColor: '#f1f5f9', pattern: 'plain', bottoms: 'joggers', bottomColor: '#f1f5f9', shoes: 'boots', shoeColor: '#cbd5e1' }),
+    // A glass bubble helmet over the whole head, so the face still shows.
+    top: () => `<circle cx="100" cy="94" r="76" fill="#bae6fd" fill-opacity="0.18" stroke="#cbd5e1" stroke-width="5"/><path d="M52 60Q62 34 90 24" stroke="#ffffff" stroke-width="7" stroke-linecap="round" fill="none" opacity="0.75"/><circle cx="132" cy="40" r="4" fill="#ffffff" opacity="0.7"/>`,
+    bustBack: () => both(`<rect x="22" y="150" width="30" height="50" rx="6" fill="#94a3b8"/>`),
+    fullBack: (c, w) => `<rect x="${100 - w - 6}" y="${TOP_Y + 2}" width="${2 * w + 12}" height="70" rx="8" fill="#94a3b8"/>`,
+    bustBody: () => `<path d="M60 162Q100 176 140 162" stroke="#94a3b8" stroke-width="7" fill="none"/><rect x="84" y="178" width="32" height="20" rx="3" fill="#cbd5e1" stroke="#94a3b8"/><circle cx="92" cy="188" r="3" fill="#ef4444"/><circle cx="100" cy="188" r="3" fill="#22c55e"/><circle cx="108" cy="188" r="3" fill="#3b82f6"/>`
+      + `<circle cx="58" cy="184" r="9" fill="#1d4ed8"/>` + star5(58, 184, 5, '#f8fafc'),
+    fullBody: (c, w, hw) => `<path d="M${100 - w + 4} ${TOP_Y + 4}Q100 ${TOP_Y + 14} ${100 + w - 4} ${TOP_Y + 4}" stroke="#94a3b8" stroke-width="4" fill="none"/><rect x="92" y="${TOP_Y + 26}" width="16" height="12" rx="2" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.8"/><circle cx="96" cy="${TOP_Y + 32}" r="1.6" fill="#ef4444"/><circle cx="100" cy="${TOP_Y + 32}" r="1.6" fill="#22c55e"/><circle cx="104" cy="${TOP_Y + 32}" r="1.6" fill="#3b82f6"/>`
+      + `<circle cx="${100 - w * 0.55}" cy="${TOP_Y + 22}" r="5" fill="#1d4ed8"/>` + star5(100 - w * 0.55, TOP_Y + 22, 3, '#f8fafc') + `<path d="M${100 - hw - 3} ${WAIST_Y - 4}H${100 + hw + 3}" stroke="#94a3b8" stroke-width="6"/>`,
+    fullLegs: (c, hw) => both(`<path d="M${100 - hw} 262H99" stroke="#cbd5e1" stroke-width="5"/>`),
+  },
+  construction: {
+    cfg: () => ({ outfit: 'tshirt', outfitColor: '#475569', accentColor: '#475569', pattern: 'plain', bottoms: 'jeans', bottomColor: '#1e3a8a', shoes: 'boots', shoeColor: '#92400e' }),
+    top: () => hardHat('#f97316', '#ea580c'),
+    bustBody: () => both(`<path d="M50 200C52 178 64 164 80 157L94 200Z" fill="#f97316"/><path d="M52 188H90" stroke="${REFLECT}" stroke-width="5"/><path d="M70 160L72 200" stroke="${REFLECT}" stroke-width="5"/>`),
+    fullBody: (c, w, hw) => both(`<path d="M${100 - w + 5} ${TOP_Y + 1}L95 ${TOP_Y + 18}V${WAIST_Y - 4}H${100 - hw - 3}Z" fill="#f97316"/><path d="M${100 - hw - 2} ${WAIST_Y - 22}H95" stroke="${REFLECT}" stroke-width="4"/><path d="M${100 - w * 0.55} ${TOP_Y + 4}V${WAIST_Y - 4}" stroke="${REFLECT}" stroke-width="3.5"/>`),
+  },
+  mechanic: {
+    cfg: () => ({ outfit: 'collar', outfitColor: '#1e40af', accentColor: '#1e40af', pattern: 'plain', bottoms: 'chinos', bottomColor: '#1e40af', shoes: 'boots', shoeColor: NIGHT }),
+    paint: () => `<ellipse cx="124" cy="118" rx="8" ry="3" fill="#1c1917" opacity="0.22" transform="rotate(-15 124 118)"/>`,
+    bustBody: () => `<ellipse cx="66" cy="182" rx="13" ry="7" fill="#f8fafc" stroke="#dc2626" stroke-width="1.6"/><path d="M58 182H74" stroke="#94a3b8" stroke-width="1.6"/><path d="M118 178H140V198H118Z" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.5"/>`
+      + `<g transform="translate(126 176) rotate(12)"><rect x="-2" y="-6" width="4.5" height="16" fill="#94a3b8"/><path d="M-6 -12A6 6 0 1 0 6 -12L3 -12V-7H-3V-12Z" fill="#94a3b8"/></g>`,
+    fullBody: (c, w, hw) => `<ellipse cx="${100 - w * 0.5}" cy="${TOP_Y + 22}" rx="7" ry="4" fill="#f8fafc" stroke="#dc2626" stroke-width="1"/>` + belt(w, hw)
+      + `<g transform="translate(${100 + hw * 0.6} ${WAIST_Y + 22}) rotate(10) scale(0.8)"><rect x="-2" y="-6" width="4.5" height="16" fill="#94a3b8"/><path d="M-6 -12A6 6 0 1 0 6 -12L3 -12V-7H-3V-12Z" fill="#94a3b8"/></g>`,
+  },
+  judge: {
+    cfg: () => ({ outfit: 'longsleeve', outfitColor: NIGHT, accentColor: NIGHT, pattern: 'plain', bottoms: 'chinos', bottomColor: '#1f2937', shoes: 'dress', shoeColor: NIGHT }),
+    bustBody: () => `<path d="M86 149L100 184L114 149Z" fill="#f8fafc"/><path d="M93 156L100 176L107 156" stroke="#cbd5e1" stroke-width="1.4" fill="none"/>` + both(`<path d="M76 158Q86 180 84 200M58 172Q64 186 62 200" stroke="#1f2937" stroke-width="2.5" fill="none"/>`),
+    // The robe falls past the knees, over the trousers.
+    fullBody: (c, w, hw) => `<path d="M${100 - w} ${TOP_Y + 14}Q${100 - w} ${TOP_Y} ${100 - w + 12} ${TOP_Y}H${100 + w - 12}Q${100 + w} ${TOP_Y} ${100 + w} ${TOP_Y + 14}L${100 + hw + 16} 292H${100 - hw - 16}Z" fill="${NIGHT}"/>`
+      + both(`<path d="M${100 - hw * 0.4} ${TOP_Y + 30}L${100 - hw * 0.6 - 4} 290M${100 - hw - 2} ${WAIST_Y}L${100 - hw - 12} 290" stroke="#1f2937" stroke-width="2" fill="none"/>`)
+      + `<path d="M93 ${TOP_Y}L100 ${TOP_Y + 18}L107 ${TOP_Y}Z" fill="#f8fafc"/>`,
+  },
 });
 
 function lookFor(cfg, opts) {
@@ -1073,7 +1132,7 @@ function renderFull(cfg, expr, propName, poseOpt, head, look, logo, waveT) {
     `<ellipse cx="100" cy="330" rx="${chair ? 70 : 50}" ry="5" fill="#000000" opacity="0.12"/>`,
     chair ? wheelchair('back', w, hw) : '',
     `<g transform="${HEAD_TF}">${head.back}</g>`,
-    look.layer('fullBack'),
+    look.layer('fullBack', w, hw),
     chair ? seatedBottoms(cfg, hw) : fullBottoms(cfg, hw),
     chair ? '' : look.layer('fullLegs', hw),
     chair ? `<g transform="translate(0 ${SEAT_SHOE_DY})">${fullShoes(cfg, hw)}</g>` : fullShoes(cfg, hw),

@@ -12,7 +12,8 @@ avatar, and Likeness turns it into a library of 50+ stickers ("Good morning", "O
 - **Clothes:** 9 tops, patterns, 5 bottoms, 4 kinds of shoes, 6 body shapes, and mobility aids (cane, wheelchair)
 - **Head-and-shoulders or full body**, 9 poses, 18 expressions
 - **Filters** (zombie, skeleton, monster, vampire, alien, robot), **holiday costumes** and **work uniforms**
-  (doctor, nurse, police, firefighter, SWAT, shopkeeper, coal miner, data scientist, nerd), with an optional
+  (doctor, nurse, police, firefighter, SWAT, shopkeeper, coal miner, data scientist, nerd, chef, pilot,
+  astronaut, construction worker, mechanic, judge), with an optional
   date to switch back automatically
 - Quick-start wizard for new people (face, hair, eyes, outfit, done)
 - Undo/redo (⌘Z / ⇧⌘Z), hold-to-compare with your saved avatar, lock fields, randomize everything or one tab, full keyboard navigation
