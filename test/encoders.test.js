@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import zlib from 'node:zlib';
 import { createZip, crc32 } from '../public/lib/zip.js';
-import { encodeGif, lzw } from '../public/lib/gif.js';
+import { encodeGif, lzw, applyMatte } from '../public/lib/gif.js';
+import { assembleApng } from '../public/lib/apng.js';
 
 test('crc32 matches zlib', () => {
   const data = new TextEncoder().encode('The quick brown fox jumps over the lazy dog');
@@ -89,4 +90,56 @@ test('gif file structure', () => {
   let gce = 0;
   for (let i = 0; i < gif.length - 1; i++) if (gif[i] === 0x21 && gif[i + 1] === 0xf9) gce++;
   assert.equal(gce, 3, 'one graphic control block per frame');
+});
+
+// A minimal valid RGBA PNG (w x h, one solid colour), built with zlib, to feed the APNG assembler.
+function solidPng(w, h, rgba) {
+  const chunk = (type, data) => {
+    const b = Buffer.alloc(12 + data.length);
+    b.writeUInt32BE(data.length, 0); b.write(type, 4, 'latin1'); data.copy(b, 8);
+    b.writeUInt32BE(crc32(b.subarray(4, 8 + data.length)), 8 + data.length);
+    return b;
+  };
+  const ihdr = Buffer.alloc(13); ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 6;
+  const raw = Buffer.alloc((w * 4 + 1) * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) raw.set(rgba, y * (w * 4 + 1) + 1 + x * 4);
+  return new Uint8Array(Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]));
+}
+
+function readChunks(buf) {
+  const b = Buffer.from(buf), out = [];
+  for (let p = 8; p < b.length;) {
+    const len = b.readUInt32BE(p), type = b.toString('latin1', p + 4, p + 8);
+    assert.equal(b.readUInt32BE(p + 8 + len), crc32(b.subarray(p + 4, p + 8 + len)), `CRC of ${type}`);
+    out.push({ type, data: b.subarray(p + 8, p + 8 + len) });
+    p += 12 + len;
+  }
+  return out;
+}
+
+test('apng: acTL, fcTL/fdAT sequence numbers and frame data', () => {
+  const frames = [solidPng(4, 3, [255, 0, 0, 255]), solidPng(4, 3, [0, 255, 0, 128]), solidPng(4, 3, [0, 0, 255, 0])];
+  const apng = assembleApng(frames, 80);
+  const chunks = readChunks(apng);
+  assert.deepEqual(chunks.map((c) => c.type), ['IHDR', 'acTL', 'fcTL', 'IDAT', 'fcTL', 'fdAT', 'fcTL', 'fdAT', 'IEND']);
+  const actl = chunks[1].data;
+  assert.equal(actl.readUInt32BE(0), 3);
+  assert.equal(actl.readUInt32BE(4), 0);
+  const seqs = chunks.filter((c) => c.type === 'fcTL' || c.type === 'fdAT').map((c) => c.data.readUInt32BE(0));
+  assert.deepEqual(seqs, [0, 1, 2, 3, 4]);
+  const fctl = chunks[2].data;
+  assert.equal(fctl.readUInt32BE(4), 4); assert.equal(fctl.readUInt32BE(8), 3);
+  assert.equal(fctl.readUInt16BE(20) / fctl.readUInt16BE(22), 0.08);
+  // The second frame's pixels decode back to semi-transparent green.
+  const px = zlib.inflateSync(chunks[5].data.subarray(4));
+  assert.deepEqual([...px.subarray(1, 5)], [0, 255, 0, 128]);
+  assert.throws(() => assembleApng([frames[0], solidPng(2, 2, [0, 0, 0, 0])]), /differ/);
+});
+
+test('gif matte blends soft edges and drops near-transparent pixels', () => {
+  const px = new Uint8ClampedArray([255, 0, 0, 255, 255, 255, 255, 128, 10, 10, 10, 10]);
+  const out = applyMatte(px, [0, 0, 0]);
+  assert.deepEqual([...out.subarray(0, 4)], [255, 0, 0, 255]);
+  assert.deepEqual([...out.subarray(4, 8)], [128, 128, 128, 255]);
+  assert.equal(out[11], 0);
 });

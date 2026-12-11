@@ -2,12 +2,15 @@
 // cartoon art), 1-bit transparency, looping. Pure JS, works in the browser and in Node.
 
 /**
- * @param {{width:number, height:number, frames: Uint8ClampedArray[]|Uint8Array[], delayMs?: number}} input
- *   frames are RGBA pixel arrays (like ImageData.data), all the same size.
+ * @param {{width:number, height:number, frames: Uint8ClampedArray[]|Uint8Array[], delayMs?: number, matte?: number[]}} input
+ *   frames are RGBA pixel arrays (like ImageData.data), all the same size. `matte` is an [r,g,b] edge colour.
  * @returns {Uint8Array} GIF file bytes
  */
-export function encodeGif({ width, height, frames, delayMs = 80 }) {
+export function encodeGif({ width, height, frames, delayMs = 80, matte = null }) {
   if (!frames.length) throw new Error('No frames');
+  // GIF transparency is on/off. Blending soft edges against the colour the GIF will be shown on
+  // (e.g. a chat app's dark background) avoids jagged light or dark halos.
+  if (matte) frames = frames.map((px) => applyMatte(px, matte));
   const { palette, lookup } = buildPalette(frames);
   const TRANSPARENT = 255;
   const out = new ByteWriter();
@@ -42,6 +45,21 @@ export function encodeGif({ width, height, frames, delayMs = 80 }) {
   }
   out.u8(0x3b);
   return out.result();
+}
+
+/** Composite partially transparent pixels over `matte` ([r,g,b]); nearly transparent ones become fully transparent. */
+export function applyMatte(px, [mr, mg, mb]) {
+  const out = new Uint8ClampedArray(px.length);
+  for (let j = 0; j < px.length; j += 4) {
+    const a = px[j + 3];
+    if (a < 24) continue; // stays transparent
+    const t = a / 255;
+    out[j] = px[j] * t + mr * (1 - t);
+    out[j + 1] = px[j + 1] * t + mg * (1 - t);
+    out[j + 2] = px[j + 2] * t + mb * (1 - t);
+    out[j + 3] = 255;
+  }
+  return out;
 }
 
 function buildPalette(frames) {
