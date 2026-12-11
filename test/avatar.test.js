@@ -114,3 +114,21 @@ test('duo and group scenes', () => {
   assert.equal((g.match(/<ellipse cx="100" cy="330"/g) || []).length, 13);
   wellFormed(renderGroup([], {}));
 });
+
+test('v2.1 renderer: hands, seated wheelchair, per-field randomize, bundled font name', async () => {
+  const A = await import('../shared/avatar.js');
+  const base = { ...A.DEFAULT_AVATAR };
+  for (const pose of A.POSES) {
+    const svg = A.renderAvatar(base, { body: 'full', pose });
+    assert.match(svg, /rotate\(/, pose); // hands are oriented groups now
+  }
+  const seated = A.renderAvatar({ ...base, mobilityAid: 'wheelchair' }, { body: 'full' });
+  const standing = A.renderAvatar(base, { body: 'full' });
+  assert.notEqual(seated, standing);
+  assert.match(A.renderAvatar(base, { caption: 'Hi' }), /LikenessCaption/);
+  let i = 0;
+  const rand = () => ((i++ * 0.37) % 1);
+  const next = A.randomizeFields(base, ['hairStyle', 'hairColor'], rand);
+  for (const k of Object.keys(base)) if (!['hairStyle', 'hairColor'].includes(k)) assert.equal(next[k], base[k], k);
+  assert.deepEqual(A.sanitizeAvatar(next), next);
+});

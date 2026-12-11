@@ -161,6 +161,16 @@ export function sanitizeAvatar(input) {
   return out;
 }
 
+/** Re-roll only `fields` of `cfg` (e.g. one editor tab), keeping everything else. */
+export function randomizeFields(cfg, fields, rand = Math.random) {
+  const r = randomAvatar(rand);
+  const next = { ...cfg };
+  for (const f of fields) if (f in r) next[f] = r[f];
+  // randomAvatar keeps some fields at 'none' (masks, mobility aids). When those are re-rolled on their own, pick any option.
+  for (const f of fields) if (r[f] === 'none' && OPTIONS[f] && OPTIONS[f].length > 1 && fields.length === 1) next[f] = OPTIONS[f][Math.floor(rand() * OPTIONS[f].length)];
+  return next;
+}
+
 export function randomAvatar(rand = Math.random) {
   const pick = (arr) => arr[Math.floor(rand() * arr.length)];
   const cfg = {};
@@ -472,7 +482,7 @@ function outfit(cfg) {
       return `<path d="${BODY}" fill="${skin}"/><path d="${D}" fill="${color}"/>` + patternOverlay(pattern, color, accent, D) + `<path d="M86 160Q100 172 114 160" stroke="${dark}" stroke-width="2" fill="none"/>`;
     }
     case 'jersey': return body + `<path d="M86 148L100 170L114 148Z" fill="${skin}"/><path d="M85 147L100 170L115 147" stroke="${accent}" stroke-width="5" fill="none" stroke-linejoin="round"/>`
-      + both(`<path d="M44 172L60 158" stroke="${accent}" stroke-width="5"/>`) + `<text x="100" y="196" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="20" fill="${accent}">1</text>`;
+      + both(`<path d="M44 172L60 158" stroke="${accent}" stroke-width="5"/>`) + `<text x="100" y="196" text-anchor="middle" font-family="LikenessCaption,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="20" fill="${accent}">1</text>`;
     default: return body + `<path d="M86 148Q100 164 114 148Z" fill="${skin}"/><path d="M85 148Q100 166 115 148" stroke="${dark}" stroke-width="3" fill="none"/>`;
   }
 }
@@ -521,7 +531,7 @@ function fullTop(cfg, w, hw) {
       return `<path d="${T}" fill="${skin}"/>` + base(D) + `<path d="M${100 - hw - 2} ${WAIST_Y - 12}H${100 + hw + 2}" stroke="${accent === color ? dark : accent}" stroke-width="5"/>`;
     }
     case 'jersey': return base() + `<path d="M90 ${y}L100 ${y + 16}L110 ${y}Z" fill="${skin}"/><path d="M89 ${y}L100 ${y + 16}L111 ${y}" stroke="${accent}" stroke-width="3.5" fill="none" stroke-linejoin="round"/>`
-      + both(`<path d="M${100 - w + 3} ${y + 14}L${100 - hw - 2} ${WAIST_Y}" stroke="${accent}" stroke-width="4"/>`) + `<text x="100" y="${y + 60}" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="30" fill="${accent}">1</text>`;
+      + both(`<path d="M${100 - w + 3} ${y + 14}L${100 - hw - 2} ${WAIST_Y}" stroke="${accent}" stroke-width="4"/>`) + `<text x="100" y="${y + 60}" text-anchor="middle" font-family="LikenessCaption,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="30" fill="${accent}">1</text>`;
     default: return base() + `<path d="M90 ${y}Q100 ${y + 12} 110 ${y}Z" fill="${skin}"/><path d="M89 ${y}Q100 ${y + 13} 111 ${y}" stroke="${dark}" stroke-width="2.5" fill="none"/>`;
   }
 }
@@ -557,6 +567,37 @@ function fullShoes(cfg, hw) {
   return both(s);
 }
 
+// Which hand shape each pose uses.
+function handKind(pose, side) {
+  if (side === 'r' && pose === 'wave') return 'open';
+  if (side === 'r' && pose === 'point') return 'point';
+  if (pose === 'cheer') return 'open';
+  if (pose === 'hips' || pose === 'thumbsup' && side === 'r' || pose === 'think' && side === 'r') return 'fist';
+  return 'mitten';
+}
+/** A cartoon hand at H, pointing away from the elbow E. The thumb always faces the body. */
+function hand(H, E, kind, skin, edge) {
+  const a = Math.atan2(H[1] - E[1], H[0] - E[0]);
+  const ts = Math.sign(-Math.sin(a) * (100 - H[0])) || 1;
+  const st = `fill="${skin}" stroke="${edge}" stroke-width="1.2"`;
+  let g;
+  if (kind === 'open') {
+    g = [-38, -13, 12, 37].map((d) => `<rect x="4" y="-2" width="11" height="4.2" rx="2.1" ${st} transform="rotate(${d})"/>`).join('')
+      + `<rect x="0" y="-2" width="9" height="4.2" rx="2.1" ${st} transform="rotate(${78 * ts})"/>`
+      + `<circle cx="2.5" r="6.8" ${st}/>`;
+  } else if (kind === 'point') {
+    g = `<rect x="3" y="-2.1" width="13" height="4.2" rx="2.1" ${st}/><circle cx="1" r="6.6" ${st}/>`
+      + `<path d="M-1 ${2.5 * ts}Q3 ${4 * ts} 6 ${2.2 * ts}" stroke="${edge}" stroke-width="1.1" fill="none"/>`;
+  } else if (kind === 'fist') {
+    g = `<circle cx="1" r="7" ${st}/><path d="M5 -3.5V3.5M2.5 -5V5" stroke="${edge}" stroke-width="0.9" opacity="0.7"/>`
+      + `<ellipse cx="0" cy="${4.8 * ts}" rx="4.2" ry="2.4" ${st}/>`;
+  } else {
+    g = `<path d="M-5 -6.6Q6 -8.8 9.2 -3Q11 0 9.2 3Q6 8.8 -5 6.6Z" ${st}/>`
+      + `<ellipse cx="1.5" cy="${6 * ts}" rx="4.6" ry="2.5" ${st} transform="rotate(${28 * ts} 1.5 ${6 * ts})"/>`;
+  }
+  return `<g transform="translate(${H[0].toFixed(1)} ${H[1].toFixed(1)}) rotate(${(a * 180 / Math.PI).toFixed(1)})">${g}</g>`;
+}
+
 function arms(cfg, pose, w, waveT = null) {
   const skin = cfg.skin, edge = shade(skin, -0.3);
   const sleeve = SLEEVES[cfg.outfit] || 'long';
@@ -573,8 +614,9 @@ function arms(cfg, pose, w, waveT = null) {
     out.arms += `<path d="${path([[sx, sy], E, H])}" stroke="${skin}" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
     if (sleeve === 'long') out.arms += `<path d="${path([[sx, sy], E, lerp(E, H, 0.8)])}" stroke="${sleeveColor}" stroke-width="14.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
     if (sleeve === 'short') out.arms += `<path d="${path([[sx, sy], lerp([sx, sy], E, 0.55)])}" stroke="${sleeveColor}" stroke-width="16" fill="none" stroke-linecap="round"/>`;
+    if (sleeve === 'long') out.arms += `<path d="${path([lerp(E, H, 0.74), lerp(E, H, 0.8)])}" stroke="${shade(sleeveColor, -0.22)}" stroke-width="14.5" fill="none"/>`; // cuff
     if (pose === 'thumbsup' && side === 'r') out.hands += `<rect x="${H[0] - 2.5}" y="${H[1] - 15}" width="5.5" height="13" rx="2.7" fill="${skin}" stroke="${edge}" stroke-width="1.2"/>`;
-    out.hands += `<circle cx="${H[0].toFixed(1)}" cy="${H[1].toFixed(1)}" r="7.5" fill="${skin}" stroke="${edge}" stroke-width="1.2"/>`;
+    out.hands += hand(H, E, handKind(pose, side), skin, edge);
     if (pose === 'wave' && side === 'r') out.hands += `<path d="M${H[0] + 12} ${H[1] - 8}Q${H[0] + 18} ${H[1]} ${H[0] + 13} ${H[1] + 9}M${H[0] + 18} ${H[1] - 13}Q${H[0] + 26} ${H[1]} ${H[0] + 19} ${H[1] + 13}" stroke="#64748b" stroke-width="2" fill="none" stroke-linecap="round"/>`;
     out[side === 'l' ? 'handL' : 'handR'] = H;
   }
@@ -587,7 +629,7 @@ function heldProp(name, a) {
   switch (name) {
     case 'coffee': return `<g transform="translate(${(hx + 3).toFixed(1)} ${(hy - 6).toFixed(1)})"><path d="M-9 -12H9L7 9Q7 11 5 11H-5Q-7 11 -7 9Z" fill="#ffffff" stroke="${INK}" stroke-width="1.5"/><path d="M8.5 -7C15 -7 15 3 7.5 3" stroke="${INK}" stroke-width="1.5" fill="none"/><rect x="-8.4" y="-6" width="16.8" height="6" fill="#b45309"/><path d="M-3 -16C-5 -20 -1 -21 -3 -25M3 -16C1 -20 5 -21 3 -25" stroke="#94a3b8" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>`;
     case 'laptop': return `<g transform="translate(100 ${(hy + 2).toFixed(1)})"><path d="M-32 -26H32L36 4H-36Z" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/><circle cy="-11" r="3" fill="#ffffff"/><path d="M-40 4H40" stroke="#475569" stroke-width="3" stroke-linecap="round"/></g>`;
-    case 'ooo': return `<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)})"><path d="M0 4V-12" stroke="#92400e" stroke-width="3"/><rect x="-24" y="-40" width="48" height="29" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="1.8"/><text y="-28" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="800" font-size="9.5" fill="#92400e">GONE</text><text y="-17" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="800" font-size="8" fill="#92400e">FISHIN'</text></g>`;
+    case 'ooo': return `<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)})"><path d="M0 4V-12" stroke="#92400e" stroke-width="3"/><rect x="-24" y="-40" width="48" height="29" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="1.8"/><text y="-28" text-anchor="middle" font-family="LikenessCaption,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="800" font-size="9.5" fill="#92400e">GONE</text><text y="-17" text-anchor="middle" font-family="LikenessCaption,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="800" font-size="8" fill="#92400e">FISHIN'</text></g>`;
     default: return '';
   }
 }
@@ -605,11 +647,11 @@ function prop(name, skin, logo, wave = 0) {
     case 'party': return `<g transform="rotate(14 112 30)"><path d="M112 -6L92 40H132Z" fill="#a855f7"/><path d="M104 14L120 14M98 28L126 28" stroke="#facc15" stroke-width="4"/><circle cx="112" cy="-6" r="5" fill="#f43f5e"/></g>` + [[24, 40, '#f43f5e'], [170, 30, '#22c55e'], [180, 80, '#3b82f6'], [20, 100, '#facc15'], [36, 150, '#a855f7'], [166, 140, '#f97316']].map(([x, y, c], i) => `<rect x="${x}" y="${y}" width="8" height="4" rx="1" fill="${c}" transform="rotate(${i * 37} ${x} ${y})"/>`).join('');
     case 'heart': return [[160, 60, 1.2], [36, 70, 0.8], [150, 150, 0.9], [176, 112, 0.6]].map(([x, y, s]) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 12C-12 4-15-3-11-8C-7-12-2-10 0-6C2-10 7-12 11-8C15-3 12 4 0 12Z" fill="#f43f5e"/>`).join('');
     case 'laptop': return `<path d="M40 150H160L168 196H32Z" fill="#cbd5e1" stroke="#475569" stroke-width="2"/><circle cx="100" cy="172" r="6" fill="#ffffff" opacity="0.9"/><path d="M24 196H176" stroke="#475569" stroke-width="4" stroke-linecap="round"/>`;
-    case 'ooo': return `<path d="M150 200V170" stroke="#92400e" stroke-width="5"/><rect x="120" y="128" width="66" height="44" rx="5" fill="#fef3c7" stroke="#92400e" stroke-width="2.4"/><text x="153" y="148" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="800" font-size="13" fill="#92400e">GONE</text><text x="153" y="164" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="800" font-size="11" fill="#92400e">FISHIN'</text>`;
-    case 'question': return `<text x="166" y="66" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="48" fill="#6366f1" stroke="#ffffff" stroke-width="3" paint-order="stroke">?</text>`;
+    case 'ooo': return `<path d="M150 200V170" stroke="#92400e" stroke-width="5"/><rect x="120" y="128" width="66" height="44" rx="5" fill="#fef3c7" stroke="#92400e" stroke-width="2.4"/><text x="153" y="148" text-anchor="middle" font-family="LikenessCaption,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="800" font-size="13" fill="#92400e">GONE</text><text x="153" y="164" text-anchor="middle" font-family="LikenessCaption,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="800" font-size="11" fill="#92400e">FISHIN'</text>`;
+    case 'question': return `<text x="166" y="66" text-anchor="middle" font-family="LikenessCaption,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="48" fill="#6366f1" stroke="#ffffff" stroke-width="3" paint-order="stroke">?</text>`;
     case 'fire': return [[30, 190, 1], [170, 190, 1.1]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0C-18 0-22-18-12-32C-10-22-4-22-4-28C-4-40 4-48 2-58C16-46 22-28 16-14C14-20 10-20 10-16C14-6 10 0 0 0Z" fill="#f97316"/><path d="M0 0C-8 0-10-8-5-16C-4-11 0-11 0-15C6-9 8-3 0 0Z" fill="#fde047"/></g>`).join('');
     case 'sparkle': return [[30, 46, 1], [168, 40, 1.3], [176, 120, 0.8], [24, 120, 0.7]].map(([x, y, s]) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0-14L3-3L14 0L3 3L0 14L-3 3L-14 0L-3-3Z" fill="#facc15" stroke="#ca8a04" stroke-width="1"/>`).join('');
-    case 'zzz': return `<g font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" fill="#6366f1" stroke="#ffffff" stroke-width="2" paint-order="stroke"><text x="150" y="60" font-size="18">z</text><text x="162" y="44" font-size="24">z</text><text x="176" y="26" font-size="30">Z</text></g>`;
+    case 'zzz': return `<g font-family="LikenessCaption,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" fill="#6366f1" stroke="#ffffff" stroke-width="2" paint-order="stroke"><text x="150" y="60" font-size="18">z</text><text x="162" y="44" font-size="24">z</text><text x="176" y="26" font-size="30">Z</text></g>`;
     case 'idea': return `<g transform="translate(166 40)"><circle r="18" fill="#fde047" stroke="#ca8a04" stroke-width="2"/><rect x="-8" y="16" width="16" height="10" rx="2" fill="#94a3b8"/><path d="M-5 4L0 -6L5 4" stroke="#ca8a04" stroke-width="2" fill="none"/></g><path d="M140 22L132 16M166 4V-4M192 22L200 16M146 48L136 52" stroke="#ca8a04" stroke-width="2.4" stroke-linecap="round"/>`;
     case 'check': return `<circle cx="164" cy="46" r="22" fill="#22c55e" stroke="#ffffff" stroke-width="3"/><path d="M153 46L161 54L176 38" stroke="#ffffff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
     case 'food': return `<path d="M150 156L176 116M158 158L188 122" stroke="#92400e" stroke-width="3" stroke-linecap="round"/><path d="M128 160H188Q186 192 158 194Q130 192 128 160Z" fill="#f8fafc" stroke="${INK}" stroke-width="2.4"/><path d="M134 160Q140 150 146 160Q152 150 158 160Q164 150 170 160Q176 150 182 160" stroke="#fbbf24" stroke-width="3" fill="none"/><path d="M136 172H180" stroke="#ef4444" stroke-width="3" opacity="0.7"/>`;
@@ -617,7 +659,7 @@ function prop(name, skin, logo, wave = 0) {
     case 'rocket': return `<g transform="translate(164 52) rotate(35)"><path d="M-4 16Q0 36 4 16Z" fill="#f97316"/><path d="M-2.5 16Q0 26 2.5 16Z" fill="#fde047"/><path d="M-6 8L-14 20L-6 16ZM6 8L14 20L6 16Z" fill="#ef4444"/><path d="M0 -28C9 -18 10 4 6 16H-6C-10 4 -9 -18 0 -28Z" fill="#e2e8f0" stroke="${INK}" stroke-width="1.6"/><circle cy="-6" r="4.5" fill="#60a5fa" stroke="${INK}" stroke-width="1.4"/></g><circle cx="138" cy="96" r="3" fill="#cbd5e1"/><circle cx="130" cy="108" r="2" fill="#cbd5e1"/>`;
     case 'thermometer': return `<g transform="translate(110 125) rotate(-25)"><rect x="2" y="-3" width="34" height="6" rx="3" fill="#f8fafc" stroke="#64748b" stroke-width="1.2"/><rect x="2" y="-1.2" width="20" height="2.4" fill="#ef4444"/><circle r="4.5" fill="#ef4444"/></g>`;
     case 'house': return `<g transform="translate(158 162)"><path d="M-28 2L0 -24L28 2Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5" stroke-linejoin="round"/><rect x="-21" y="0" width="42" height="32" fill="#fde68a" stroke="#92400e" stroke-width="1.6"/><rect x="-6" y="13" width="12" height="19" fill="#92400e"/><rect x="9" y="5" width="8" height="8" fill="#93c5fd" stroke="#92400e"/></g>`;
-    case 'calendar': return `<g transform="translate(164 46)"><rect x="-21" y="-18" width="42" height="40" rx="5" fill="#ffffff" stroke="#475569" stroke-width="2"/><path d="M-21 -13a5 5 0 0 1 5-5H16a5 5 0 0 1 5 5V-6H-21Z" fill="#ef4444"/><path d="M-11 -23v9M11 -23v9" stroke="#475569" stroke-width="3" stroke-linecap="round"/><text y="16" text-anchor="middle" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="17" fill="#1e293b">31</text></g>`;
+    case 'calendar': return `<g transform="translate(164 46)"><rect x="-21" y="-18" width="42" height="40" rx="5" fill="#ffffff" stroke="#475569" stroke-width="2"/><path d="M-21 -13a5 5 0 0 1 5-5H16a5 5 0 0 1 5 5V-6H-21Z" fill="#ef4444"/><path d="M-11 -23v9M11 -23v9" stroke="#475569" stroke-width="3" stroke-linecap="round"/><text y="16" text-anchor="middle" font-family="LikenessCaption,system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-weight="900" font-size="17" fill="#1e293b">31</text></g>`;
     case 'clock': return `<g transform="translate(164 46)"><circle r="21" fill="#ffffff" stroke="#475569" stroke-width="2.6"/>${[0, 90, 180, 270].map((a) => `<path d="M0 -17V-14" stroke="#94a3b8" stroke-width="2" transform="rotate(${a})"/>`).join('')}<path d="M0 -12V0L9 6" stroke="#1e293b" stroke-width="3" stroke-linecap="round" fill="none"/></g>`;
     case 'logo': return isLogo(logo) ? `<image href="${logo}" x="136" y="128" width="56" height="56" preserveAspectRatio="xMidYMid meet"/>` : '';
     default: return '';
@@ -634,7 +676,7 @@ function mix(a, b, t) {
   return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
 }
 const BONE = '#f1ede4', NIGHT = '#111827';
-const font = 'font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif"';
+const font = 'font-family="LikenessCaption,system-ui,-apple-system,Segoe UI,Roboto,sans-serif"';
 const ribsBust = `<path d="M100 158V200" stroke="${BONE}" stroke-width="4" stroke-linecap="round"/>` + both(`<path d="M97 166Q82 160 70 172M97 178Q82 172 70 186M97 190Q84 186 74 198" stroke="${BONE}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`);
 const ribsFull = `<path d="M100 112V188" stroke="${BONE}" stroke-width="3" stroke-linecap="round"/>` + both(`<path d="M98 122Q88 118 80 126M98 136Q87 132 79 141M98 150Q88 146 81 156M98 164Q89 161 83 170" stroke="${BONE}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`) + `<path d="M88 182Q100 196 112 182" stroke="${BONE}" stroke-width="3" fill="none"/>`;
 const fang = (len) => both(`<path d="M92 122L95 ${122 + len}L98 122Z" fill="#ffffff" stroke="${INK}" stroke-width="0.8"/>`);
@@ -792,6 +834,8 @@ function headLayers(cfg, expr, look, blink = false) {
       look.layer('over'),
       expressionExtras(expr),
       wrapped ? '' : hairFront(hairStyle, cfg.hairColor),
+      wrapped || ['bald', 'buzz', 'mohawk'].includes(hairStyle) || cfg.headwear !== 'none' ? ''
+        : `<path d="M71 50Q87 39 107 41" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.2"/>`,
       wrapped ? '' : earrings(cfg.earrings),
       wrapped ? '' : hearingAid(cfg.hearingAid),
       glasses(cfg.glasses),
@@ -807,16 +851,36 @@ function defaultPose(propName) {
 }
 
 // ---------- mobility aids (full body) ----------
+const KNEE_Y = WAIST_Y + 26, SEAT_SHIN_END = 304, SEAT_SHOE_DY = -14;
 function wheelchair(part, w, hw) {
   const frame = '#1f2937', rim = '#94a3b8';
   const wx = hw + 24;
   if (part === 'back') {
     return both(`<path d="M${100 - w - 4} 104V206" stroke="${frame}" stroke-width="4" stroke-linecap="round"/><rect x="${100 - w - 7}" y="98" width="7" height="12" rx="3" fill="#374151"/>`)
       + `<rect x="${100 - w}" y="116" width="${2 * w}" height="84" rx="6" fill="#374151"/>`
-      + both(`<ellipse cx="${100 - wx}" cy="262" rx="10" ry="58" fill="none" stroke="${frame}" stroke-width="6"/><ellipse cx="${100 - wx}" cy="262" rx="6" ry="50" fill="none" stroke="${rim}" stroke-width="2"/><circle cx="${100 - wx}" cy="262" r="3.5" fill="${rim}"/>`);
+      + both(`<ellipse cx="${100 - wx}" cy="262" rx="10" ry="58" fill="none" stroke="${frame}" stroke-width="6"/><ellipse cx="${100 - wx}" cy="262" rx="6" ry="50" fill="none" stroke="${rim}" stroke-width="2"/><circle cx="${100 - wx}" cy="262" r="3.5" fill="${rim}"/>`)
+      + `<rect x="${100 - hw - 12}" y="${WAIST_Y - 4}" width="${2 * hw + 24}" height="${KNEE_Y - WAIST_Y + 8}" rx="6" fill="#374151"/>`;
   }
-  return both(`<rect x="${100 - wx - 2}" y="${WAIST_Y - 4}" width="${wx - hw - 4}" height="6" rx="3" fill="${frame}"/><path d="M${100 - hw - 8} ${WAIST_Y + 28}L${100 - hw - 4} 326" stroke="${frame}" stroke-width="3"/><circle cx="${100 - hw - 10}" cy="333" r="4.5" fill="${frame}"/>`)
-    + `<rect x="${100 - hw - 12}" y="${WAIST_Y + 24}" width="${2 * hw + 24}" height="7" rx="3.5" fill="${frame}"/><rect x="${100 - hw - 10}" y="327" width="${2 * hw + 20}" height="5" rx="2" fill="${frame}"/>`;
+  return both(`<rect x="${100 - wx - 2}" y="${WAIST_Y - 4}" width="${wx - hw - 4}" height="6" rx="3" fill="${frame}"/><path d="M${100 - hw - 9} ${KNEE_Y + 4}L${100 - hw - 6} 314" stroke="${frame}" stroke-width="3"/><circle cx="${100 - hw - 10}" cy="322" r="4.5" fill="${frame}"/>`)
+    + `<rect x="${100 - hw - 10}" y="314" width="${2 * hw + 20}" height="5" rx="2" fill="${frame}"/>`;
+}
+
+/** Legs for someone sitting, seen from the front: a foreshortened lap, knees, then shins. */
+function seatedBottoms(cfg, hw) {
+  const { bottoms, bottomColor: c, skin } = cfg;
+  const L0 = 100 - hw, R0 = 100 + hw;
+  const dress = cfg.outfit === 'dress';
+  const bareShins = dress || bottoms === 'shorts' || bottoms === 'skirt';
+  const shin = bareShins ? skin : c;
+  const knee = bottoms === 'shorts' && !dress ? skin : shade(dress ? skin : c, -0.08);
+  let s = both(`<rect x="${L0 + 1}" y="${KNEE_Y}" width="${hw - 4}" height="${SEAT_SHIN_END - KNEE_Y}" rx="6" fill="${shin}"/>`);
+  if (bottoms === 'joggers' && !dress) s += both(`<rect x="${L0}" y="${SEAT_SHIN_END - 12}" width="${hw - 2}" height="12" rx="3" fill="${shade(c, -0.25)}"/>`);
+  if (!dress) {
+    const flare = bottoms === 'skirt' ? 12 : 7;
+    s += `<path d="M${L0 - 3} ${WAIST_Y - 8}H${R0 + 3}L${R0 + flare} ${KNEE_Y + (bottoms === 'skirt' ? 6 : 0)}Q100 ${KNEE_Y + 8} ${L0 - flare} ${KNEE_Y + (bottoms === 'skirt' ? 6 : 0)}Z" fill="${c}"/>`;
+  }
+  if (bottoms !== 'skirt' || dress) s += both(`<ellipse cx="${100 - hw / 2 - 1}" cy="${KNEE_Y}" rx="${hw / 2 + 2}" ry="7" fill="${knee}"/>`);
+  return s;
 }
 
 function cane(a) {
@@ -839,12 +903,14 @@ function renderFull(cfg, expr, propName, poseOpt, head, look, logo, waveT) {
     chair ? wheelchair('back', w, hw) : '',
     `<g transform="${HEAD_TF}">${head.back}</g>`,
     look.layer('fullBack'),
-    fullBottoms(cfg, hw),
-    look.layer('fullLegs', hw),
-    fullShoes(cfg, hw),
+    chair ? seatedBottoms(cfg, hw) : fullBottoms(cfg, hw),
+    chair ? '' : look.layer('fullLegs', hw),
+    chair ? `<g transform="translate(0 ${SEAT_SHOE_DY})">${fullShoes(cfg, hw)}</g>` : fullShoes(cfg, hw),
     chair ? wheelchair('front', w, hw) : '',
     fullTop(cfg, w, hw),
     look.layer('fullBody', w, hw),
+    // Soft shading on the far side of the torso gives the figure some depth.
+    ['tank', 'dress'].includes(cfg.outfit) ? '' : `<path d="M${(100 + w * 0.45).toFixed(1)} ${TOP_Y + 1}H${100 + w - 10}Q${100 + w} ${TOP_Y + 2} ${100 + w} ${TOP_Y + 16}L${100 + hw + 3} ${WAIST_Y}H${(100 + hw * 0.45).toFixed(1)}Z" fill="#000000" opacity="0.07"/>`,
     a.arms,
     `<g transform="${HEAD_TF}">${head.front}</g>`,
     HELD.includes(propName) ? heldProp(propName, a) : '',
@@ -857,7 +923,9 @@ function renderFull(cfg, expr, propName, poseOpt, head, look, logo, waveT) {
 // ---------- captions ----------
 const CAPTION_BAND = { s: 30, m: 36, l: 46 };
 const CAPTION_FONT = { s: 15, m: 21, l: 27 };
-const FONT = 'system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+const FONT = 'LikenessCaption,system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+/** The bundled caption font (Inter, OFL). Exports embed it so text looks the same everywhere. */
+export const FONT_NAME = 'LikenessCaption';
 function contrastInk(hex) {
   const n = parseInt(hex.slice(1), 16);
   const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
@@ -956,7 +1024,8 @@ export function renderAvatar(rawCfg, opts = {}) {
   } else {
     bg = withBg ? `<rect width="200" height="200" rx="${cap ? 0 : 100}" fill="${cfg.background}"/>` : '';
     const wave = waveT == null ? 0 : 14 * Math.sin(waveT * 2 * Math.PI);
-    figure = head.back + look.layer('bustBack') + outfit(cfg) + look.layer('bustBody') + head.front + prop(propName, cfg.skin, opts.logo, wave);
+    const bustShade = ['tank', 'dress'].includes(cfg.outfit) ? '' : `<path d="M124 150C148 156 168 170 172 200H132Z" fill="#000000" opacity="0.07"/>`;
+    figure = head.back + look.layer('bustBack') + outfit(cfg) + bustShade + look.layer('bustBody') + head.front + prop(propName, cfg.skin, opts.logo, wave);
   }
   const tf = animTransform(anim, t, baseH);
   if (tf) figure = `<g transform="${tf}">${figure}</g>`;
@@ -1022,11 +1091,14 @@ export function renderGroup(avatars, opts = {}) {
   const H = 340 + (rows - 1) * rowStep + 10;
   const parts = [];
   for (let r = 0; r < rows; r++) {
+    // Back rows are a little smaller, for depth.
+    const k = 1 - 0.07 * (rows - 1 - r);
     const members = list.slice(r * perRow, (r + 1) * perRow);
-    const x0 = (W - (200 + (members.length - 1) * step)) / 2;
+    const x0 = (W - (200 * k + (members.length - 1) * step * k)) / 2;
+    const y = 5 + r * rowStep + 340 * (1 - k) * 0.35;
     members.forEach((cfg, i) => {
       const [pose, expression] = GROUP_POSES[(r * perRow + i) % GROUP_POSES.length];
-      parts.push(placed(renderAvatar(cfg, { body: 'full', pose, expression, transparent: true }), x0 + i * step, 5 + r * rowStep));
+      parts.push(placed(renderAvatar(cfg, { body: 'full', pose, expression, transparent: true }), x0 + i * step * k, y, false, k));
     });
   }
   return scene(parts, W, H, opts);
