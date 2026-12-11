@@ -13,16 +13,19 @@ avatar, and Likeness turns it into a library of 50+ stickers ("Good morning", "O
 - **Head-and-shoulders or full body**, 9 poses, 18 expressions
 - **Filters** (zombie, skeleton, monster, vampire, alien, robot) and **holiday costumes**, with an optional
   date to switch back automatically
-- Undo/redo (⌘Z / ⇧⌘Z), lock fields before you hit Randomize, full keyboard navigation
+- Quick-start wizard for new people (face, hair, eyes, outfit, done)
+- Undo/redo (⌘Z / ⇧⌘Z), hold-to-compare with your saved avatar, lock fields, randomize everything or one tab, full keyboard navigation
+- Seated wheelchair pose, posed hands (open, pointing, fist), soft shading
 - **Wardrobe:** save looks ("Work", "Weekend", "Halloween") and switch in one click
 - **Avatar codes:** a short `LK1-…` code to back up or share a design
 
 **Stickers**
 - 70+ stickers in Everyday, Full body, Status ("In a meeting", "OOO until…", "Deploying…"), Spooky and Holidays
-- Search, ★ favourites and recently used
+- Click a sticker to copy it instantly; ⋯ opens the full editor. Search (`/`), ★ favourites and recently used
 - Edit any caption; caption styles (outline, banner, speech bubble), position, size and colour
-- **Animated stickers** (bounce, wiggle, pulse, shake, blink, wave, confetti) exported as GIF
-- Export as PNG, WebP, SVG or GIF at 128–1024px, with or without background; native share sheet on phones
+- **Animated stickers** (bounce, wiggle, pulse, shake, blink, wave, confetti) as GIF (with edge blending for light or dark chat themes) or animated PNG (smooth transparent edges)
+- Export as PNG, WebP, SVG, GIF or APNG at 128–1024px, with or without background; your last choice is remembered; native share sheet on phones
+- Captions use a bundled font (Inter, SIL Open Font License) embedded in every export, so they look the same everywhere
 - **Emoji pack:** a zip of square PNGs ready to upload as Slack / Teams / Discord custom emoji
 - **Make your own** and save it to "My stickers"
 
@@ -148,7 +151,8 @@ public/            The single-page web app (vanilla JS, no build step)
   app.js           Shell and router
   state.js         Shared state, sticker catalogue, favourites, share-link renders
   views/           One module per page, plus the shared sticker export dialog
-  lib/             DOM helpers, image export, GIF encoder, ZIP writer
+  lib/             DOM helpers and dialogs, image export, GIF encoder, APNG assembler, ZIP writer
+  fonts/           Inter caption font and its licence
   sw.js            Service worker (offline app shell; never caches API or share links)
 test/              node:test suites (renderer, encoders, server, SSO against a mock IdP)
 ```
