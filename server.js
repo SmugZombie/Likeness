@@ -106,7 +106,8 @@ const q = {
   userByShare: db.prepare('SELECT * FROM users WHERE share_token = ? AND share_enabled = 1'),
   userBySub: db.prepare('SELECT * FROM users WHERE oidc_sub = ?'),
   userByChat: db.prepare('SELECT * FROM users WHERE chat_handle = ? COLLATE NOCASE OR (chat_handle IS NULL AND username = ?) ORDER BY chat_handle IS NULL LIMIT 1'),
-  insertUser: db.prepare('INSERT INTO users (username, display_name, pass_hash, is_admin, avatar, share_token, created_at, oidc_sub) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'),
+  // New accounts start with onboarded:false so the web app shows the quick-start wizard once.
+  insertUser: db.prepare(`INSERT INTO users (username, display_name, pass_hash, is_admin, avatar, share_token, created_at, oidc_sub, prefs) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '{"onboarded":false}')`),
   team: db.prepare('SELECT id, username, display_name, avatar, created_at FROM users ORDER BY display_name COLLATE NOCASE'),
   adminList: db.prepare('SELECT id, username, display_name, is_admin, share_enabled, created_at, oidc_sub FROM users ORDER BY created_at'),
   adminCount: db.prepare('SELECT COUNT(*) AS n FROM users WHERE is_admin = 1'),
@@ -319,7 +320,8 @@ function requireAdmin(req) {
 }
 
 function parsePrefs(s) {
-  try { const p = JSON.parse(s || '{}'); return { favorites: p.favorites || [], recents: p.recents || [] }; } catch { return { favorites: [], recents: [] }; }
+  // onboarded is only false for accounts created since the quick-start wizard existed.
+  try { const p = JSON.parse(s || '{}'); return { favorites: p.favorites || [], recents: p.recents || [], onboarded: p.onboarded !== false }; } catch { return { favorites: [], recents: [], onboarded: true }; }
 }
 function publicUser(u) {
   return {
@@ -511,7 +513,8 @@ route('PUT', '/api/me/prefs', async (req, res) => {
   const u = requireUser(req);
   const b = await readJson(req);
   const list = (v) => (Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === 'string' && ID_RE.test(x)))].slice(0, 60) : []);
-  q.setPrefs.run(JSON.stringify({ favorites: list(b.favorites), recents: list(b.recents) }), u.id);
+  const old = parsePrefs(u.prefs);
+  q.setPrefs.run(JSON.stringify({ favorites: list(b.favorites), recents: list(b.recents), onboarded: b.onboarded === undefined ? old.onboarded : b.onboarded !== false }), u.id);
   json(res, 200, { user: freshUser(u.id) });
 });
 
@@ -930,7 +933,7 @@ route('GET', '/s/:token/:file', (req, res, p, url) => {
 });
 
 // ---------- static files ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 const STATIC_DIRS = { '/shared/': path.join(ROOT, 'shared'), '/': path.join(ROOT, 'public') };
 
 function serveStatic(req, res, pathname) {

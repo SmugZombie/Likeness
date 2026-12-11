@@ -27,7 +27,14 @@ test('first account needs the setup code and becomes admin', async () => {
   const r = await signup(admin, 'boss', srv.setupCode());
   assert.equal(r.status, 201);
   assert.equal(r.data.user.isAdmin, true);
-  assert.deepEqual(r.data.user.prefs, { favorites: [], recents: [] });
+  assert.deepEqual(r.data.user.prefs, { favorites: [], recents: [], onboarded: false });
+});
+
+test('onboarded flag: set once, kept when other prefs change', async () => {
+  let r = await admin.put('/api/me/prefs', { favorites: [], recents: [], onboarded: true });
+  assert.equal(r.data.user.prefs.onboarded, true);
+  r = await admin.put('/api/me/prefs', { favorites: ['hi'], recents: [] });
+  assert.equal(r.data.user.prefs.onboarded, true);
 });
 
 test('shared invite code, invite links (single use, expiry, revoke)', async () => {
