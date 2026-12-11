@@ -2,6 +2,7 @@ FROM node:24-alpine
 ENV NODE_ENV=production PORT=8080 DATA_DIR=/data
 WORKDIR /app
 COPY package.json server.js ./
+COPY lib ./lib
 COPY shared ./shared
 COPY public ./public
 RUN mkdir -p /data && chown node:node /data

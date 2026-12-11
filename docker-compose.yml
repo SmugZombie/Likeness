@@ -8,6 +8,16 @@ services:
       TRUST_PROXY: "true"    # set to "false" if NOT behind a reverse proxy
       COOKIE_SECURE: "auto"
       # INVITE_CODE: "choose-a-starting-invite-code"
+      # PUBLIC_URL: "https://avatars.internal.example.com"   # needed for SSO and chat commands
+      # Single sign-on (OIDC): Authentik, Keycloak, Entra ID, Google Workspace…
+      # OIDC_ISSUER: "https://sso.example.com/application/o/likeness/"
+      # OIDC_CLIENT_ID: "likeness"
+      # OIDC_CLIENT_SECRET: "…"
+      # OIDC_ADMIN_GROUP: "likeness-admins"
+      # DISABLE_PASSWORD_LOGIN: "true"
+      # Chat slash commands
+      # SLACK_SIGNING_SECRET: "…"
+      # MATTERMOST_TOKEN: "…"
     volumes:
       - likeness-data:/data
     read_only: true
