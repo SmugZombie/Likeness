@@ -227,19 +227,70 @@ function shade(hex, amt) {
   return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
 }
 
+function mix(a, b, t) {
+  const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [p(a), p(b)];
+  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+
 const INK = '#2a1d17';
 let clipSeq = 0; // clipPath ids must be unique when many SVGs are inlined on one page
 const MIRROR = 'matrix(-1 0 0 1 200 0)';
 const both = (left) => `<g>${left}</g><g transform="${MIRROR}">${left}</g>`;
 
+/** Filled shapes only, so stroke-only marks (parts, shine lines) don't widen the clip. */
+function clipGeom(svg) {
+  return svg.replace(/<(path|circle|ellipse|rect|polygon)\b[^>]*\/>/g, (tag) => {
+    if (/fill="none"/.test(tag) || !/\sfill="/.test(tag)) return '';
+    return tag
+      .replace(/\s(?:fill|stroke|stroke-width|stroke-linecap|stroke-linejoin|stroke-dasharray|stroke-opacity|fill-opacity|opacity)="[^"]*"/g, '')
+      .replace(/\/>$/, ' fill="#000"/>');
+  });
+}
+/** Far-side shadow, plus a crown highlight when the style doesn't already draw one. */
+function formLight(svg, color, crown = true) {
+  if (!svg) return '';
+  const geom = clipGeom(svg);
+  if (!/<(path|circle|ellipse|rect|polygon)\b/.test(geom)) return svg;
+  const clip = `lk${++clipSeq}`;
+  const gid = `lk${++clipSeq}`;
+  const light = shade(color, 0.48);
+  const dark = shade(color, -0.42);
+  const shine = crown
+    ? `<ellipse cx="82" cy="46" rx="32" ry="16" fill="${light}" opacity="0.4"/><ellipse cx="74" cy="42" rx="14" ry="6" fill="#ffffff" opacity="0.16"/>`
+    : '';
+  return `${svg}<defs><clipPath id="${clip}">${geom}</clipPath>`
+    + `<linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="48%" stop-color="${dark}" stop-opacity="0"/><stop offset="100%" stop-color="${dark}" stop-opacity="0.55"/></linearGradient></defs>`
+    + `<g clip-path="url(#${clip})"><rect x="0" y="0" width="200" height="200" fill="url(#${gid})"/>${shine}</g>`;
+}
+
 // ---------- face ----------
-function faceShape(shape, fill) {
-  switch (shape) {
-    case 'round': return `<ellipse cx="100" cy="96" rx="47" ry="49" fill="${fill}"/>`;
-    case 'square': return `<rect x="55" y="44" width="90" height="102" rx="28" fill="${fill}"/>`;
-    case 'heart': return `<path d="M100 148C72 141 56 121 55 95C54 62 74 43 100 43C126 43 146 62 145 95C144 121 128 141 100 148Z" fill="${fill}"/>`;
-    default: return `<ellipse cx="100" cy="94" rx="44" ry="53" fill="${fill}"/>`;
+const FACE_CLIP = {
+  round: '<ellipse cx="100" cy="96" rx="47" ry="49"/>',
+  square: '<rect x="55" y="44" width="90" height="102" rx="28"/>',
+  heart: '<path d="M100 148C72 141 56 121 55 95C54 62 74 43 100 43C126 43 146 62 145 95C144 121 128 141 100 148Z"/>',
+  oval: '<ellipse cx="100" cy="94" rx="44" ry="53"/>',
+};
+
+function faceShape(shape, fill, warm = true) {
+  const key = FACE_CLIP[shape] ? shape : 'oval';
+  const cid = `lk${++clipSeq}`;
+  const gid = `lk${++clipSeq}`;
+  const hi = shade(fill, warm ? 0.22 : 0.1);
+  const shadow = warm ? mix(fill, '#5c2e24', 0.34) : shade(fill, -0.32);
+  let base;
+  switch (key) {
+    case 'round': base = `<ellipse cx="100" cy="96" rx="47" ry="49" fill="${fill}"/>`; break;
+    case 'square': base = `<rect x="55" y="44" width="90" height="102" rx="28" fill="${fill}"/>`; break;
+    case 'heart': base = `<path d="M100 148C72 141 56 121 55 95C54 62 74 43 100 43C126 43 146 62 145 95C144 121 128 141 100 148Z" fill="${fill}"/>`; break;
+    default: base = `<ellipse cx="100" cy="94" rx="44" ry="53" fill="${fill}"/>`;
   }
+  const defs = `<defs><clipPath id="${cid}">${FACE_CLIP[key]}</clipPath>`
+    + `<linearGradient id="${gid}" x1="18%" y1="12%" x2="88%" y2="92%">`
+    + `<stop offset="0%" stop-color="${hi}" stop-opacity="0.55"/><stop offset="42%" stop-color="${fill}" stop-opacity="0"/>`
+    + `<stop offset="58%" stop-color="${fill}" stop-opacity="0"/><stop offset="100%" stop-color="${shadow}" stop-opacity="0.42"/></linearGradient></defs>`;
+  const volume = `<g clip-path="url(#${cid})"><rect x="50" y="38" width="100" height="118" fill="url(#${gid})"/></g>`;
+  return defs + base + volume;
 }
 
 // ---------- hair ----------
@@ -251,6 +302,8 @@ function curlRing(cx, cy, rx, ry, from, to, n, r, fill) {
   }
   return s;
 }
+
+const HAIR_CROWN_SKIP = new Set(['bald', 'swoop', 'sidePart', 'undercut', 'flatTop', 'covered', 'mohawk', 'cornrows', 'bangs']);
 
 function hairBack(style, c) {
   switch (style) {
@@ -275,7 +328,7 @@ function hairBack(style, c) {
   }
 }
 
-function hairFront(style, c) {
+function hairFrontDraw(style, c) {
   switch (style) {
     case 'short': return `<path d="M52 92C47 48 72 31 100 31C131 31 153 49 148 92C145 75 137 64 125 59C110 66 84 67 70 61C62 68 55 78 52 92Z" fill="${c}"/>`;
     case 'buzz': return `<path d="M55 84C54 52 75 40 100 40C125 40 146 52 145 84C138 68 122 60 100 60C78 60 62 68 55 84Z" fill="${c}" opacity="0.9"/>`;
@@ -308,6 +361,10 @@ function hairFront(style, c) {
   }
 }
 
+function hairFront(style, c) {
+  return hairFrontDraw(style, c);
+}
+
 // ---------- eyes ----------
 const HEART_D = 'M0 12C-12 4-15-3-11-8C-7-12-2-10 0-6C2-10 7-12 11-8C15-3 12 4 0 12Z';
 const LID_AMOUNT = { sleepy: 1.1, smug: 0.95, skeptical: 0.75 };
@@ -331,10 +388,21 @@ function eye(shape, color, expr, isRight) {
     : expr === 'smug' || expr === 'skeptical' ? { x: 2.5, y: 0 }
     : expr === 'nervous' ? { x: -2, y: 0 } : { x: 0, y: 0 };
   const ir = expr === 'nervous' ? Math.min(ry, 3.2) : Math.min(ry, 5);
-  let s = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#ffffff"/>`
-    + `<circle cx="${cx + look.x}" cy="${cy + look.y}" r="${ir}" fill="${color}"/>`
-    + `<circle cx="${cx + look.x}" cy="${cy + look.y}" r="${(ir * 0.45).toFixed(2)}" fill="#111111"/>`
-    + `<circle cx="${cx + look.x + 1.6}" cy="${cy + look.y - 1.6}" r="1.3" fill="#ffffff"/>`
+  const px = cx + look.x, py = cy + look.y;
+  // The right eye is mirrored, so flip x and both catchlights stay on the upper left.
+  const flip = isRight ? -1 : 1;
+  const rim = shade(color, -0.38);
+  const clip = `lk${++clipSeq}`;
+  let s = `<defs><clipPath id="${clip}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath></defs>`
+    + `<g clip-path="url(#${clip})">`
+    + `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#ffffff"/>`
+    + `<circle cx="${px}" cy="${py}" r="${ir}" fill="${color}"/>`
+    + `<circle cx="${px}" cy="${py}" r="${ir}" fill="none" stroke="${rim}" stroke-width="0.95"/>`
+    + `<circle cx="${px}" cy="${py}" r="${(ir * 0.45).toFixed(2)}" fill="#111111"/>`
+    + `<ellipse cx="${cx}" cy="${(cy - ry * 0.55).toFixed(2)}" rx="${(rx * 0.92).toFixed(2)}" ry="${(ry * 0.42).toFixed(2)}" fill="#1c1410" opacity="0.14"/>`
+    + `<circle cx="${(px - 1.7 * flip).toFixed(2)}" cy="${(py - 1.5).toFixed(2)}" r="1.35" fill="#ffffff"/>`
+    + `<circle cx="${(px + 0.9 * flip).toFixed(2)}" cy="${(py + 1.15).toFixed(2)}" r="0.55" fill="#ffffff" opacity="0.8"/>`
+    + `</g>`
     + `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${INK}" stroke-width="1.6"/>`;
   const amount = LID_AMOUNT[expr] ?? (shape === 'sleepy' ? 0.8 : 0);
   if (amount) {
@@ -377,23 +445,29 @@ function brows(style, color, expr) {
 // ---------- nose / mouth ----------
 function nose(style, skin) {
   const s = shade(skin, -0.28);
+  const bridge = `<path d="M98 97Q100 103 99 108" stroke="${shade(skin, 0.12)}" stroke-width="1.3" fill="none" stroke-linecap="round" opacity="0.55"/>`;
   switch (style) {
-    case 'pointed': return `<path d="M100 96L94 111Q98 114 103 112" stroke="${s}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-    case 'wide': return `<path d="M92 109Q100 116 108 109" stroke="${s}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="95" cy="110" r="1.6" fill="${s}"/><circle cx="105" cy="110" r="1.6" fill="${s}"/>`;
-    case 'small': return `<ellipse cx="100" cy="109" rx="3.5" ry="2.5" fill="${s}" opacity="0.6"/>`;
-    default: return `<path d="M96 110Q100 114 104 110" stroke="${s}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    case 'pointed': return bridge + `<path d="M100 96L94 111Q98 114 103 112" stroke="${s}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+    case 'wide': return bridge + `<path d="M92 109Q100 116 108 109" stroke="${s}" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="95" cy="110" r="1.6" fill="${s}"/><circle cx="105" cy="110" r="1.6" fill="${s}"/>`;
+    case 'small': return bridge + `<ellipse cx="100" cy="109" rx="3.5" ry="2.5" fill="${s}" opacity="0.6"/>`;
+    default: return bridge + `<path d="M96 110Q100 114 104 110" stroke="${s}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
   }
 }
 
-function mouth(expr) {
+function lipColor(skin) {
+  return mix(mix(skin, '#e06b78', 0.5), '#b84d5c', 0.25);
+}
+
+function mouth(expr, skin) {
   const st = (w = 3) => `stroke="${INK}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  const lip = skin ? `<path d="M88 122Q100 131 112 122" fill="${lipColor(skin)}" opacity="0.38"/>` : '';
   const open = `<path d="M83 119Q100 147 117 119Z" fill="#5b1a1a" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M90 133Q100 127 110 133Q104 141 100 141Q96 141 90 133Z" fill="#e06b78"/><path d="M85 120H115" stroke="#ffffff" stroke-width="3"/>`;
   switch (expr) {
     case 'happy':
-    case 'love': return `<path d="M86 121Q100 136 114 121" ${st()}/>`;
+    case 'love': return lip + `<path d="M86 121Q100 136 114 121" ${st()}/>`;
     case 'laugh':
     case 'starstruck': return open;
-    case 'wink': return `<path d="M87 124Q102 133 115 119" ${st()}/>`;
+    case 'wink': return lip + `<path d="M87 124Q102 133 115 119" ${st()}/>`;
     case 'sad': return `<path d="M88 130Q100 120 112 130" ${st()}/>`;
     case 'surprised': return `<ellipse cx="100" cy="127" rx="6.5" ry="8.5" fill="#5b1a1a" stroke="${INK}" stroke-width="2"/>`;
     case 'thinking': return `<path d="M90 127Q99 125 110 121" ${st()}/>`;
@@ -406,7 +480,7 @@ function mouth(expr) {
     case 'kiss': return `<path d="M97 119Q105 121 100 125Q106 129 97 132" ${st(2.8)}/>`;
     case 'smug': return `<path d="M90 126Q104 128 114 119" ${st()}/>`;
     case 'proud': return `<path d="M84 120Q100 141 116 120Z" fill="#ffffff" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><path d="M86 122H114" stroke="${INK}" stroke-width="1.2" opacity="0.4"/>`;
-    default: return `<path d="M89 124Q100 128 111 124" ${st()}/>`;
+    default: return lip + `<path d="M89 124Q100 128 111 124" ${st()}/>`;
   }
 }
 
@@ -717,7 +791,10 @@ function arms(cfg, pose, w, waveT = null) {
     out.arms += `<path d="${path([[sx, sy], E, H])}" stroke="${skin}" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
     if (sleeve === 'long') out.arms += `<path d="${path([[sx, sy], E, lerp(E, H, 0.8)])}" stroke="${sleeveColor}" stroke-width="14.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
     if (sleeve === 'short') out.arms += `<path d="${path([[sx, sy], lerp([sx, sy], E, 0.55)])}" stroke="${sleeveColor}" stroke-width="16" fill="none" stroke-linecap="round"/>`;
-    if (sleeve === 'long') out.arms += `<path d="${path([lerp(E, H, 0.74), lerp(E, H, 0.8)])}" stroke="${shade(sleeveColor, -0.22)}" stroke-width="14.5" fill="none"/>`; // cuff
+    if (sleeve === 'long') {
+      out.arms += `<path d="${path([lerp(E, H, 0.74), lerp(E, H, 0.8)])}" stroke="${shade(sleeveColor, -0.22)}" stroke-width="14.5" fill="none"/>`; // cuff
+      if (side === 'r') out.arms += `<path d="${path([[sx, sy], E, lerp(E, H, 0.75)])}" stroke="#000000" stroke-width="14.5" fill="none" stroke-linecap="round" opacity="0.06"/>`;
+    }
     if (pose === 'thumbsup' && side === 'r') out.hands += `<rect x="${H[0] - 2.5}" y="${H[1] - 15}" width="5.5" height="13" rx="2.7" fill="${skin}" stroke="${edge}" stroke-width="1.2"/>`;
     out.hands += hand(H, E, handKind(pose, side), skin, edge);
     if (pose === 'wave' && side === 'r') out.hands += `<path d="M${H[0] + 12} ${H[1] - 8}Q${H[0] + 18} ${H[1]} ${H[0] + 13} ${H[1] + 9}M${H[0] + 18} ${H[1] - 13}Q${H[0] + 26} ${H[1]} ${H[0] + 19} ${H[1] + 13}" stroke="#64748b" stroke-width="2" fill="none" stroke-linecap="round"/>`;
@@ -773,11 +850,6 @@ function prop(name, skin, logo, wave = 0) {
 // A "look" adjusts the config (skin, clothes…) and adds overlay layers. Layers:
 //  back (behind head), ears, paint (face paint, under eyes), over (after mouth), top (on top of hair; hats),
 //  bustBack / fullBack (behind the body), bustBody / fullBody(w, hw) (on the clothes), fullLegs(hw).
-function mix(a, b, t) {
-  const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  const [x, y] = [p(a), p(b)];
-  return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
-}
 const BONE = '#f1ede4', NIGHT = '#111827';
 const font = 'font-family="LikenessCaption,system-ui,-apple-system,Segoe UI,Roboto,sans-serif"';
 const ribsBust = `<path d="M100 158V200" stroke="${BONE}" stroke-width="4" stroke-linecap="round"/>` + both(`<path d="M97 166Q82 160 70 172M97 178Q82 172 70 186M97 190Q84 186 74 198" stroke="${BONE}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`);
@@ -1039,16 +1111,18 @@ function headLayers(cfg, expr, look, blink = false) {
   const skinShadow = shade(cfg.skin, -0.12);
   const fh = facialHair(cfg.facialHair, cfg.hairColor);
   const blush = ['happy', 'laugh', 'love', 'wink', 'kiss', 'proud', 'starstruck', 'silly'].includes(expr) && look.filter === 'none';
+  const warmSkin = look.filter === 'none' || look.filter === 'vampire';
   const wrapped = cfg.headwear === 'hijab'; // covers hair, ears and earrings
   const hairStyle = wrapped ? 'covered' : cfg.hairStyle;
+  const litHair = (svg, crown) => (!svg || hairStyle === 'bald' ? (svg || '') : formLight(svg, cfg.hairColor, crown));
   return {
-    back: look.layer('back') + (wrapped ? '' : hairBack(hairStyle, cfg.hairColor)),
+    back: look.layer('back') + (wrapped ? '' : litHair(hairBack(hairStyle, cfg.hairColor), true)),
     front: [
       `<path d="M86 124H114V152Q100 160 86 152Z" fill="${skinShadow}"/>`,
       cfg.outfit === 'turtleneck' ? `<path d="M83 128H117V154Q100 163 83 154Z" fill="${cfg.outfitColor}"/><path d="M83 134H117M83 140H117M83 146H117" stroke="${shade(cfg.outfitColor, -0.2)}" stroke-width="1.5"/>` : '',
       wrapped ? '' : both(`<ellipse cx="56" cy="99" rx="8" ry="12" fill="${cfg.skin}"/><path d="M55 93Q50 99 55 106" stroke="${skinShadow}" stroke-width="2" fill="none"/>`),
       look.layer('ears'),
-      faceShape(cfg.faceShape, cfg.skin),
+      faceShape(cfg.faceShape, cfg.skin, warmSkin),
       cfg.freckles === 'yes' ? both([[72, 106], [77, 109], [70, 111], [76, 104]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="${shade(cfg.skin, -0.35)}"/>`).join('')) : '',
       blush ? both(`<ellipse cx="72" cy="110" rx="7" ry="4" fill="#f472b6" opacity="0.3"/>`) : '',
       look.layer('paint'),
@@ -1057,14 +1131,12 @@ function headLayers(cfg, expr, look, blink = false) {
       brows(cfg.brows, shade(cfg.hairColor, -0.1), expr),
       nose(cfg.nose, cfg.skin),
       piercing(cfg.piercing),
-      mouth(expr),
+      mouth(expr, cfg.skin),
       fh.over,
       faceMask(cfg.mask, cfg),
       look.layer('over'),
       expressionExtras(expr),
-      wrapped ? '' : hairFront(hairStyle, cfg.hairColor),
-      wrapped || ['bald', 'buzz', 'mohawk'].includes(hairStyle) || cfg.headwear !== 'none' ? ''
-        : `<path d="M71 50Q87 39 107 41" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.2"/>`,
+      wrapped ? '' : litHair(hairFront(hairStyle, cfg.hairColor), !HAIR_CROWN_SKIP.has(hairStyle)),
       wrapped ? '' : earrings(cfg.earrings),
       wrapped ? '' : hearingAid(cfg.hearingAid),
       glasses(cfg.glasses),
