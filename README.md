@@ -106,7 +106,8 @@ avatars.internal.example.com {
 | `TRUST_PROXY` | `false` | Trust `X-Forwarded-For` / `X-Forwarded-Proto` |
 | `COOKIE_SECURE` | `auto` | `true`, `false` or `auto` (Secure flag when the request is HTTPS) |
 | `SESSION_DAYS` | `30` | Session lifetime |
-| `PUBLIC_URL` | | The external URL, e.g. `https://avatars.example.com`. Needed for SSO and chat commands |
+| `PUBLIC_URL` | | The external URL, e.g. `https://avatars.example.com`. Needed for SSO and chat commands, and used for the canonical URL, link-preview image and sitemap |
+| `NO_INDEX` | `false` | `true` asks search engines to stay away: `robots.txt` disallows everything and every response carries `X-Robots-Tag: noindex` |
 | `OIDC_ISSUER` | | Turns on SSO. The issuer URL of your OpenID Connect provider |
 | `OIDC_CLIENT_ID` / `OIDC_CLIENT_SECRET` | | The client registered for Likeness |
 | `OIDC_REDIRECT_URI` | `PUBLIC_URL/auth/oidc/callback` | Override the redirect URI |
@@ -116,6 +117,14 @@ avatars.internal.example.com {
 | `DISABLE_PASSWORD_LOGIN` | `false` | `true` makes SSO the only way in (the first admin still uses the setup code) |
 | `SLACK_SIGNING_SECRET` | | Enables `POST /hooks/slack` |
 | `MATTERMOST_TOKEN` | | Enables `POST /hooks/mattermost` |
+
+### Search engines and link previews
+
+The sign-in page carries a description, Open Graph and Twitter card tags (with a 1200×630 preview image),
+schema.org `WebApplication` data and a canonical URL, so a pasted link unfurls nicely in Slack, Teams
+and social media. `/robots.txt` and `/sitemap.xml` keep crawlers on the sign-in page and away from the
+API, auth flows and personal share links (share images also send `X-Robots-Tag: noindex`). Set
+`PUBLIC_URL` so absolute URLs are right behind a proxy, and `NO_INDEX=true` for internal instances.
 
 ### Single sign-on
 
@@ -156,10 +165,16 @@ public/            The single-page web app (vanilla JS, no build step)
   lib/             DOM helpers and dialogs, image export, GIF encoder, APNG assembler, ZIP writer
   fonts/           Inter caption font and its licence
   sw.js            Service worker (offline app shell; never caches API or share links)
+scripts/           build-icons.mjs regenerates the favicons, app icons and link-preview image
 test/              node:test suites (renderer, encoders, server, SSO against a mock IdP)
 ```
 
 Run the tests with `npm test` (no dependencies to install).
+
+The icons in `public/` (favicon `.svg`/`.ico`/32px, 192/512 app icons, maskable icons, the Apple touch
+icon and `og-image.png`) are drawn with the avatar renderer itself. To regenerate them after changing the
+renderer, install librsvg (`brew install librsvg` or `apt install librsvg2-bin`) and run
+`node scripts/build-icons.mjs`.
 
 To add a new hair style, prop, pose or sticker, edit `shared/avatar.js`: add the option to
 `OPTIONS` / `PROPS` / `POSES` / `STICKERS` and draw it in the matching function. New avatar fields go at the

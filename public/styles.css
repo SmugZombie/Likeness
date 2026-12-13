@@ -331,3 +331,7 @@ dialog.wizard h2 { margin: 0; }
 .wizard-tools { margin-top: 0; }
 .ask { text-align: left; }
 .subhead { font-size: .78rem; color: var(--muted); font-weight: 600; margin: .6rem 0 .4rem; }
+
+/* Shown to visitors and crawlers without JavaScript. */
+.noscript { max-width: 34rem; margin: 18vh auto 0; padding: 0 1.25rem; text-align: center; line-height: 1.5; }
+.noscript h1 { margin-bottom: .5rem; }

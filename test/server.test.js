@@ -294,3 +294,34 @@ test('an old-schema database is migrated on start', async () => {
     for (const c of ['prefs', 'oidc_sub', 'costume_until', 'renders_stale', 'chat_handle']) assert.ok(cols.includes(c), c);
   } finally { await s.stop(); }
 });
+
+test('SEO: absolute share-card URLs, robots.txt, sitemap, icons', async () => {
+  const page = await fetch(`${srv.base}/`).then((r) => r.text());
+  assert.match(page, /<meta property="og:image" content="https:\/\/likeness\.example\/og-image\.png">/);
+  assert.match(page, /<link rel="canonical" href="https:\/\/likeness\.example\/">/);
+  assert.match(page, /<meta name="robots" content="index, follow/);
+  assert.doesNotMatch(page, /\{\{/);
+  const robots = await fetch(`${srv.base}/robots.txt`);
+  assert.equal(robots.status, 200);
+  const txt = await robots.text();
+  assert.match(txt, /Disallow: \/api\//);
+  assert.match(txt, /Disallow: \/s\//);
+  assert.match(txt, /Sitemap: https:\/\/likeness\.example\/sitemap\.xml/);
+  assert.match(await fetch(`${srv.base}/sitemap.xml`).then((r) => r.text()), /<loc>https:\/\/likeness\.example\/<\/loc>/);
+  for (const f of ['/favicon.ico', '/favicon.svg', '/apple-touch-icon.png', '/icon-maskable-512.png', '/og-image.png']) {
+    assert.equal((await fetch(`${srv.base}${f}`)).status, 200, f);
+  }
+  const manifest = await fetch(`${srv.base}/manifest.webmanifest`).then((r) => r.json());
+  assert.ok(manifest.icons.some((i) => i.purpose === 'maskable'));
+});
+
+test('NO_INDEX keeps search engines out', async () => {
+  const other = await startServer({ NO_INDEX: 'true' });
+  try {
+    const res = await fetch(`${other.base}/`);
+    assert.equal(res.headers.get('x-robots-tag'), 'noindex, nofollow');
+    assert.match(await res.text(), /<meta name="robots" content="noindex, nofollow">/);
+    assert.equal(await fetch(`${other.base}/robots.txt`).then((r) => r.text()), 'User-agent: *\nDisallow: /\n');
+    assert.equal((await fetch(`${other.base}/sitemap.xml`)).status, 404);
+  } finally { other.stop(); }
+});

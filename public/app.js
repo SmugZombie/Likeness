@@ -71,11 +71,15 @@ const parseHash = () => {
   return { view: view || 'stickers', rest, params: new URLSearchParams(query) };
 };
 
+const TITLES = { stickers: 'Stickers', editor: 'Edit avatar', team: 'Team', settings: 'Settings', admin: 'Admin' };
+const setTitle = (page) => { document.title = page ? `${page} · Likeness` : "Likeness: your team's private avatar and sticker studio"; };
+
 async function route() {
   const root = document.getElementById('app');
   const { view, rest, params } = parseHash();
   if (!state.user) {
     try { state.user = (await api('GET', '/api/me')).user; } catch {
+      setTitle(view === 'join' ? 'Join your team' : 'Sign in');
       return renderAuth(root, { invite: view === 'join' ? decodeURIComponent(rest[0] || '') : '', ssoError: params.get('sso_error') || '' });
     }
   }
@@ -85,6 +89,7 @@ async function route() {
   if (view !== 'editor') resetEditorState();
   const views = { stickers: renderStickers, editor: renderEditor, team: renderTeam, settings: renderSettings, admin: renderAdmin };
   const name = views[view] && (view !== 'admin' || state.user.isAdmin) ? view : 'stickers';
+  setTitle(TITLES[name]);
   try {
     root.replaceChildren(shell(name, await views[name]()));
   } catch (e) {

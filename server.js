@@ -20,6 +20,7 @@ const TRUST_PROXY = env.TRUST_PROXY === 'true';
 const SESSION_DAYS = Number(env.SESSION_DAYS || 30);
 const PUBLIC_URL = (env.PUBLIC_URL || '').replace(/\/+$/, '');
 const PASSWORD_LOGIN = env.DISABLE_PASSWORD_LOGIN !== 'true';
+const NO_INDEX = env.NO_INDEX === 'true'; // ask search engines to stay away entirely (internal instances)
 const COOKIE = 'lk_session';
 const OIDC_COOKIE = 'lk_oidc';
 
@@ -255,6 +256,7 @@ const BASE_HEADERS = {
   'X-Frame-Options': 'DENY',
   'Cross-Origin-Opener-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=(), browsing-topics=()',
+  ...(NO_INDEX ? { 'X-Robots-Tag': 'noindex, nofollow' } : {}),
 };
 const PAGE_CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
@@ -901,7 +903,7 @@ route('GET', '/s/:token/:file', (req, res, p, url) => {
   const m = /^([a-z0-9-]+)\.(svg|png)$/.exec(p.file);
   if (!u || !m) throw new HttpError(404, 'Not found');
   const [, name, ext] = m;
-  const shareHeaders = { 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' };
+  const shareHeaders = { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'public, max-age=300', 'Access-Control-Allow-Origin': '*', 'Cross-Origin-Resource-Policy': 'cross-origin' };
   if (ext === 'png') {
     const row = q.getRender.get(u.id, name);
     if (!row) throw new HttpError(404, 'Not rendered yet: open Likeness and save your avatar');
@@ -932,8 +934,39 @@ route('GET', '/s/:token/:file', (req, res, p, url) => {
   });
 });
 
+// ---------- search engines ----------
+// Only the sign-in page is worth indexing; the API, auth flows and personal share links are not.
+route('GET', '/robots.txt', (req, res, p, url) => {
+  const origin = siteOrigin(req);
+  const body = NO_INDEX
+    ? 'User-agent: *\nDisallow: /\n'
+    : `User-agent: *\nDisallow: /api/\nDisallow: /auth/\nDisallow: /hooks/\nDisallow: /s/\n\nSitemap: ${origin}/sitemap.xml\n`;
+  send(res, 200, body, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+});
+route('GET', '/sitemap.xml', (req, res) => {
+  if (NO_INDEX) throw new HttpError(404, 'Not found');
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${escapeHtml(siteOrigin(req))}/</loc></url></urlset>\n`;
+  send(res, 200, body, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+});
+
+/** The site's public origin: PUBLIC_URL when set, otherwise what the request came in on. */
+function siteOrigin(req) {
+  if (PUBLIC_URL) return PUBLIC_URL;
+  const host = String(req.headers.host || 'localhost');
+  return `${isHttps(req) ? 'https' : 'http'}://${/^[a-z0-9.:[\]-]+$/i.test(host) ? host : 'localhost'}`;
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+/** index.html with absolute URLs filled in, because link previews ignore relative og:image URLs. */
+function renderIndex(req, file) {
+  return fs.readFileSync(file, 'utf8')
+    .replaceAll('{{origin}}', escapeHtml(siteOrigin(req)))
+    .replaceAll('{{robots}}', NO_INDEX ? 'noindex, nofollow' : 'index, follow, max-image-preview:large');
+}
+
 // ---------- static files ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml; charset=utf-8' };
 const STATIC_DIRS = { '/shared/': path.join(ROOT, 'shared'), '/': path.join(ROOT, 'public') };
 
 function serveStatic(req, res, pathname) {
@@ -945,9 +978,13 @@ function serveStatic(req, res, pathname) {
     let stat;
     try { stat = fs.statSync(file); } catch { continue; }
     if (!stat.isFile()) continue;
-    const etag = `"${stat.size.toString(36)}-${Math.floor(stat.mtimeMs).toString(36)}"`;
+    const isIndex = path.basename(file) === 'index.html' && dir === STATIC_DIRS['/'];
+    const body = isIndex ? renderIndex(req, file) : null;
+    const etag = isIndex
+      ? `"${crypto.createHash('sha1').update(body).digest('base64url').slice(0, 16)}"`
+      : `"${stat.size.toString(36)}-${Math.floor(stat.mtimeMs).toString(36)}"`;
     if (req.headers['if-none-match'] === etag) { send(res, 304, '', { ETag: etag, 'Cache-Control': 'no-cache' }); return true; }
-    send(res, 200, fs.readFileSync(file), {
+    send(res, 200, body ?? fs.readFileSync(file), {
       'Content-Type': MIME[path.extname(file)] || 'application/octet-stream',
       'Cache-Control': 'no-cache',
       ETag: etag,

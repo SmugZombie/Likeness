@@ -1,15 +1,26 @@
 {
+  "id": "/",
   "name": "Likeness",
   "short_name": "Likeness",
   "description": "Your team's private avatar and sticker studio",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "/#/stickers",
   "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#f6f7fb",
   "theme_color": "#6366f1",
+  "categories": ["productivity", "social", "graphics"],
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Stickers", "url": "/#/stickers", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Edit my avatar", "short_name": "Editor", "url": "/#/editor", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
   ]
 }

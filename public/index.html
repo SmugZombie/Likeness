@@ -2,18 +2,72 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#6366f1">
-  <title>Likeness</title>
+  <title>Likeness: your team's private avatar and sticker studio</title>
+  <meta name="description" content="Build a cartoon avatar that looks like you, then turn it into animated stickers, profile pictures and group shots for Slack, Teams and chat. Self-hosted and private to your team.">
+  <meta name="robots" content="{{robots}}">
+  <link rel="canonical" href="{{origin}}/">
+  <meta name="application-name" content="Likeness">
+  <meta name="apple-mobile-web-app-title" content="Likeness">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#6366f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#312e81" media="(prefers-color-scheme: dark)">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Likeness">
+  <meta property="og:title" content="Likeness: your team's private avatar and sticker studio">
+  <meta property="og:description" content="Build an avatar that looks like you and make stickers, profile pictures and group shots for your team chat.">
+  <meta property="og:url" content="{{origin}}/">
+  <meta property="og:image" content="{{origin}}/og-image.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Four cartoon avatars under the Likeness logo">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Likeness: your team's private avatar and sticker studio">
+  <meta name="twitter:description" content="Build an avatar that looks like you and make stickers, profile pictures and group shots for your team chat.">
+  <meta name="twitter:image" content="{{origin}}/og-image.png">
+  <meta name="twitter:image:alt" content="Four cartoon avatars under the Likeness logo">
+
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Likeness",
+    "url": "{{origin}}/",
+    "image": "{{origin}}/og-image.png",
+    "description": "A self-hosted avatar and sticker studio for teams. Build an avatar that looks like you and make stickers, profile pictures and group shots for team chat.",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Any (web browser)",
+    "browserRequirements": "Requires JavaScript",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
 </head>
 <body>
-  <div id="app"><p class="boot">Loading…</p></div>
+  <div id="app">
+    <p class="boot">Loading…</p>
+    <noscript>
+      <main class="noscript">
+        <h1>Likeness</h1>
+        <p>Your team's private avatar and sticker studio. Build a cartoon avatar that looks like you, then make animated stickers, profile pictures and group shots for Slack, Teams and other chat apps.</p>
+        <p>Likeness needs JavaScript. Please turn it on and reload the page.</p>
+      </main>
+    </noscript>
+  </div>
   <div id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
